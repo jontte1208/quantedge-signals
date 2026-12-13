@@ -1,0 +1,28 @@
+name: QuantEdge guld/dollar-signaler
+
+on:
+  schedule:
+    - cron: "7 0,4,8,12,16,20 * * *"   # 7 min efter varje stängd H4-candle (UTC)
+  workflow_dispatch:
+    inputs:
+      always:
+        description: "Skicka notis även utan signaler (test)"
+        type: boolean
+        default: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Kontrollera signaler och skicka Telegram-notis
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          QE_EQUITY: ${{ vars.QE_EQUITY || '10000' }}
+          QE_RISK: ${{ vars.QE_RISK || '0.0025' }}
+        run: python qe_signals.py ${{ github.event.inputs.always == 'true' && '--always' || '' }}
