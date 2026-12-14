@@ -1,45 +1,54 @@
 #!/usr/bin/env python3
-"""QuantEdge signalbot för GULD och DOLLARN (endast notiser, inga ordrar).
+"""QuantEdge signalbot – raka köp/sälj-notiser med diagram till Telegram (inga ordrar).
 
-Körs varje timme (mån–fre). Hämtar candles från Kraken (publika data, inget konto behövs):
-  - Guld:   PAXG/USD som pris för XAUUSD (PAXG = 1 troy ounce guld)
-  - Dollar: EUR/USD  (KÖP DOLLAR = sälj EURUSD, SÄLJ DOLLAR = köp EURUSD)
+Körs varje timme. Hämtar publika candles från Kraken (inget konto behövs) och skickar
+signal + diagram när något händer. Symbolerna i notiserna är MT5-symboler.
 
-Strategi (vald efter backtest på guld 2019–2026 med MT5-kostnader, se research/):
-  DIPP (kollas varje timme – signal mitt på dagen):
-      I upptrend (priset högre än för 120 dagar sedan): köp när priset fallit 2,5×ATR(dag)
-      under högsta dagsstängning senaste 10 dagar. Sälj när priset är tillbaka på toppen
-      (målet) eller trenden vänder. Stop loss 2,5×ATR.
-      Dollar även omvänt: i nedtrend sälj rekyler uppåt.
-  TREND20 / TREND55 (kollas vid dagsstängning 00 UTC): Turtle-utbrott över högsta high
-      senaste 20/55 dagar, ut under lägsta low senaste 10/27 dagar. Stop 2×ATR.
-  MOMENTUM (vid dagsstängning): med i 120-dagarstrenden. Stop 5×ATR.
-  Guld: endast köp. Dollar: båda riktningar.
+Signaler (samma logik som backtesten i research/):
+  DIPP      (varje timme) Trend upp = priset högre än för 120 dagar sedan. Köp när priset
+            fallit 2,5×ATR(dag) under högsta dagsstängning senaste 10 dagar. Stäng när
+            priset är tillbaka på toppen (målet) eller trenden vänder. Stop 2,5×ATR.
+            (Marknader med båda riktningar: i nedtrend sälj när priset stigit lika mycket.)
+  TREND20 / TREND55 (dagsstängning 00 UTC) Köp vid ny 20/55-dagars topp, stäng vid
+            10/27-dagars botten. Stop 2×ATR.
+  MOMENTUM  (dagsstängning) Med i 120-dagarstrenden. Stop 5×ATR.
 
 Miljövariabler: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (kommaseparerade id).
-Utan dem skrivs resultatet bara ut i terminalen.
 """
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import os
 import sys
+import time
 import urllib.parse
 import urllib.request
+import uuid
 from datetime import datetime, timezone
 
 DAY, HOUR = 86400, 3600
 ATR_N = 20
 DIP_K, DIP_LOOK, DIP_STOP, TREND_DAYS = 2.5, 10, 2.5, 120
-
-INSTRUMENTS = [
-    {"name": "GULD", "pair": "PAXGUSD", "dec": 1, "long_only": True,
-     "label": {1: "KÖP GULD (XAUUSD)", -1: "SÄLJ GULD (XAUUSD)"}},
-    {"name": "DOLLAR", "pair": "EURUSD", "dec": 5, "long_only": False,
-     "label": {1: "SÄLJ DOLLAR (KÖP EURUSD)", -1: "KÖP DOLLAR (SÄLJ EURUSD)"}},
-]
 DAILY_SLEEVES = [("DON", 20, 2.0, "TREND20"), ("DON", 55, 2.0, "TREND55"), ("MOM", TREND_DAYS, 5.0, "MOMENTUM")]
+
+# mt5 = symbol i MT5, pair = Kraken-par för priset, weekend = handlas även lör/sön
+INSTRUMENTS = [
+    {"mt5": "XAUUSD", "name": "Guld", "pair": "PAXGUSD", "dec": 1, "long_only": True, "weekend": False,
+     "sleeves": ["DIPP", "TREND20", "TREND55", "MOMENTUM"]},
+    {"mt5": "BTCUSD", "name": "Bitcoin", "pair": "XBTUSD", "dec": 0, "long_only": True, "weekend": True,
+     "sleeves": ["DIPP", "TREND20", "TREND55", "MOMENTUM"]},
+    {"mt5": "EURUSD", "name": "Euro/Dollar", "pair": "EURUSD", "dec": 5, "long_only": False, "weekend": False,
+     "sleeves": ["DIPP"]},
+]
+
+TYPE_TEXT = {
+    "DIPP": {1: "Dipp – stort fall i en upptrend", -1: "Rekyl – stor uppgång i en nedtrend"},
+    "TREND20": {1: "Trend – nytt 20-dagars högsta", -1: "Trend – nytt 20-dagars lägsta"},
+    "TREND55": {1: "Stark trend – nytt 55-dagars högsta", -1: "Stark trend – nytt 55-dagars lägsta"},
+    "MOMENTUM": {1: "Momentum – långa trenden har vänt upp", -1: "Momentum – långa trenden har vänt ned"},
+}
 
 
 # ---------------------------------------------------------------- data
@@ -55,10 +64,10 @@ def fetch_kraken(pair, interval_min):
             for x in d["result"][key]]
 
 
-def clean(bars, now, length):
-    """Endast stängda candles, och inga lördagar/söndagar (MT5-marknaden är stängd då)."""
+def clean(bars, now, length, weekend=False):
+    """Endast stängda candles; lördag/söndag bort för marknader som är stängda då i MT5."""
     return [b for b in bars if b["t"] + length <= now
-            and datetime.fromtimestamp(b["t"], timezone.utc).weekday() < 5]
+            and (weekend or datetime.fromtimestamp(b["t"], timezone.utc).weekday() < 5)]
 
 
 # ---------------------------------------------------------------- indikatorer
@@ -90,15 +99,21 @@ def daily_signals(d1, kind, p):
     return entry, xl, xs
 
 
-def dip_context(h1, d1):
-    """För varje timcandle: värden från senaste STÄNGDA dag (trend, ATR, 10-dagars topp/botten)."""
-    c = [b["c"] for b in d1]; atr = wilder_atr(d1)
-    per_day = []
+def day_context(d1):
+    """Per stängd dag: trend, ATR, 10-dagars topp/botten och dipp-/rekylnivåer."""
+    c = [b["c"] for b in d1]; atr = wilder_atr(d1); out = []
     for j in range(len(d1)):
-        ok = j >= max(TREND_DAYS, DIP_LOOK - 1) and atr[j] is not None
-        per_day.append({"trend": (1 if c[j] > c[j - TREND_DAYS] else -1), "atr": atr[j],
-                        "top": max(c[j - DIP_LOOK + 1:j + 1]), "bot": min(c[j - DIP_LOOK + 1:j + 1])} if ok else None)
-    out, j = [], -1
+        if j < max(TREND_DAYS, DIP_LOOK - 1) or atr[j] is None:
+            out.append(None); continue
+        top, bot = max(c[j - DIP_LOOK + 1:j + 1]), min(c[j - DIP_LOOK + 1:j + 1])
+        out.append({"trend": 1 if c[j] > c[j - TREND_DAYS] else -1, "atr": atr[j], "top": top, "bot": bot,
+                    "dip": top - DIP_K * atr[j], "rally": bot + DIP_K * atr[j]})
+    return out
+
+
+def dip_context(h1, d1):
+    """För varje timcandle: värden från senaste STÄNGDA dag."""
+    per_day = day_context(d1); out, j = [], -1
     for b in h1:
         while j + 1 < len(d1) and d1[j + 1]["t"] + DAY <= b["t"] + HOUR:
             j += 1
@@ -113,9 +128,9 @@ def dip_signals(h1, ctx):
         if x is None:
             continue
         c = b["c"]
-        if x["trend"] == 1 and c < x["top"] - DIP_K * x["atr"]:
+        if x["trend"] == 1 and c < x["dip"]:
             entry[i] = 1
-        if x["trend"] == -1 and c > x["bot"] + DIP_K * x["atr"]:
+        if x["trend"] == -1 and c > x["rally"]:
             entry[i] = -1
         xl[i] = c >= x["top"] or x["trend"] != 1
         xs[i] = c <= x["bot"] or x["trend"] != -1
@@ -143,41 +158,38 @@ def replay(bars, atr, entry, xl, xs, k, long_only):
     return pos, ev
 
 
-# ---------------------------------------------------------------- notiser
-def sleeve_actions(inst, bars, atr, sig, k, name, target=None):
-    """Åtgärder för sista stängda candle + ev. öppen position."""
+def sleeve_actions(inst, bars, atr, sig, k, sleeve, target=None):
+    """Åtgärder vid sista stängda candle (lista av dict) + ev. öppen position (dict)."""
     entry, xl, xs = sig
-    last = len(bars) - 1
-    lab, dec = inst["label"], inst["dec"]
-    fmt = lambda x: f"{x:,.{dec}f}"
-    c = bars[last]["c"]
+    last = len(bars) - 1; c = bars[last]["c"]
     pos, ev = replay(bars, atr, entry, xl, xs, k, inst["long_only"])
     acts, opened = [], None
     for (i, typ, d, px, ep, st) in ev:
         if i == last and typ == "stop":
-            acts.append(f"⛔ STOP LOSS nådd: {lab[d]} {name} ≈ {fmt(px)} ({(px - ep) * d / abs(ep - st):+.1f} R)")
+            acts.append({"type": "stop", "dir": d, "sleeve": sleeve, "price": px, "pct": (px - ep) / ep * d * 100})
     if pos and ((pos["dir"] == 1 and (xl[last] or entry[last] == -1)) or (pos["dir"] == -1 and (xs[last] or entry[last] == 1))):
-        r = (c - pos["entry"]) * pos["dir"] / abs(pos["entry"] - pos["stop"])
-        why = "målet nått" if target and ((pos["dir"] == 1 and c >= target(last, 1)) or (pos["dir"] == -1 and c <= target(last, -1))) else "signalen vände"
-        acts.append(f"🔵 STÄNG {lab[pos['dir']]} {name} ≈ {fmt(c)} – {why} ({r:+.1f} R)")
+        hit = target and ((pos["dir"] == 1 and c >= target(last, 1)) or (pos["dir"] == -1 and c <= target(last, -1)))
+        acts.append({"type": "exit", "dir": pos["dir"], "sleeve": sleeve, "price": c,
+                     "pct": (c - pos["entry"]) / pos["entry"] * pos["dir"] * 100,
+                     "why": "målet nått" if hit else "trenden har vänt"})
         pos = None
     ok = entry[last] == 1 or (entry[last] == -1 and not inst["long_only"])
     if pos is None and ok and atr[last]:
-        d = entry[last]; sl = c - d * k * atr[last]
-        icon = "🟢" if lab[d].startswith("KÖP") else "🔴"
-        tgt = f" | Mål {fmt(target(last, d))}" if target else ""
-        acts.append(f"{icon} {lab[d]} – {name}\n   Pris ≈ {fmt(c)} | Stop loss {fmt(sl)}{tgt}")
+        d = entry[last]
+        acts.append({"type": "entry", "dir": d, "sleeve": sleeve, "price": c, "sl": c - d * k * atr[last],
+                     "target": target(last, d) if target else None})
     elif pos:
-        r = (c - pos["entry"]) * pos["dir"] / abs(pos["entry"] - pos["stop"])
-        opened = f"{lab[pos['dir']]} {name} från {fmt(pos['entry'])}, SL {fmt(pos['stop'])}, nu {r:+.1f} R"
+        opened = {"dir": pos["dir"], "sleeve": sleeve, "entry": pos["entry"], "sl": pos["stop"],
+                  "pct": (c - pos["entry"]) / pos["entry"] * pos["dir"] * 100}
     return acts, opened
 
 
 def check(inst, now, daily_run):
-    d1 = clean(fetch_kraken(inst["pair"], 1440), now, DAY)
-    h1 = clean(fetch_kraken(inst["pair"], 60), now, HOUR)
+    wk = inst["weekend"]
+    d1 = clean(fetch_kraken(inst["pair"], 1440), now, DAY, wk)
+    h1 = clean(fetch_kraken(inst["pair"], 60), now, HOUR, wk)
     if len(d1) < TREND_DAYS + 30 or len(h1) < 100:
-        return {"error": f"för lite data ({len(d1)} dagar, {len(h1)} timmar)"}
+        raise RuntimeError(f"för lite data ({len(d1)} dagar, {len(h1)} timmar)")
     acts, opens = [], []
     fresh_h = now - (h1[-1]["t"] + HOUR) < 2 * HOUR
     fresh_d = now - (d1[-1]["t"] + DAY) < 6 * HOUR
@@ -185,80 +197,246 @@ def check(inst, now, daily_run):
     ctx = dip_context(h1, d1)
     hatr = [x["atr"] if x else None for x in ctx]
     tgt = lambda i, d: ctx[i]["top"] if d == 1 else ctx[i]["bot"]
-    a, o = sleeve_actions(inst, h1, hatr, dip_signals(h1, ctx), DIP_STOP, "DIPP", tgt)
-    acts += a if fresh_h else []
-    opens += [o] if o else []
+    if "DIPP" in inst["sleeves"]:
+        a, o = sleeve_actions(inst, h1, hatr, dip_signals(h1, ctx), DIP_STOP, "DIPP", tgt)
+        acts += a if fresh_h else []
+        opens += [o] if o else []
 
     datr = wilder_atr(d1)
     for kind, p, k, name in DAILY_SLEEVES:
+        if name not in inst["sleeves"]:
+            continue
         a, o = sleeve_actions(inst, d1, datr, daily_signals(d1, kind, p), k, name)
         acts += a if (daily_run and fresh_d) else []
         opens += [o] if o else []
-    return {"price": h1[-1]["c"], "hour": f"{datetime.fromtimestamp(h1[-1]['t'] + HOUR, timezone.utc):%Y-%m-%d %H:%M}",
-            "actions": acts, "open": opens}
+    return {"d1": d1, "price": h1[-1]["c"], "ctx": day_context(d1)[-1], "actions": acts, "open": opens}
 
 
-def send_telegram(text):
+# ---------------------------------------------------------------- text
+def num(x, dec):
+    s = f"{x:,.{dec}f}".replace(",", " ").replace(".", ",")
+    return s
+
+
+def pct(x):
+    return ("+" if x >= 0 else "−") + num(abs(x), 1) + " %"
+
+
+def side(inst, d):
+    return "KÖP" if d == 1 else "SÄLJ"
+
+
+def action_text(inst, a):
+    t, d, dec = inst["mt5"], a["dir"], inst["dec"]
+    if a["type"] == "entry":
+        icon = "🟢" if d == 1 else "🔴"
+        lines = [f"{icon} {side(inst, d)} {t} ({inst['name']})",
+                 f"Pris: {num(a['price'], dec)}",
+                 f"Stop loss: {num(a['sl'], dec)}",
+                 f"Mål: {num(a['target'], dec)}" if a["target"] else "Mål: inget – vänta på STÄNG-signal",
+                 f"Varför: {TYPE_TEXT[a['sleeve']][d]}"]
+        return "\n".join(lines)
+    if a["type"] == "exit":
+        return (f"🔵 STÄNG {side(inst, d)} {t} ({inst['name']})\n"
+                f"Pris: {num(a['price'], dec)}\nResultat: {pct(a['pct'])}\nVarför: {a['why']} ({a['sleeve']})")
+    return (f"⛔ STOP LOSS {t} ({inst['name']})\n"
+            f"Ditt {side(inst, d).lower()} stängdes på {num(a['price'], dec)}\nResultat: {pct(a['pct'])}")
+
+
+def open_text(inst, o):
+    return (f"• {side(inst, o['dir'])} {inst['mt5']} ({o['sleeve']}) från {num(o['entry'], inst['dec'])}"
+            f" | SL {num(o['sl'], inst['dec'])} | {pct(o['pct'])}")
+
+
+def trend_text(ctx):
+    return "UPP ▲" if ctx and ctx["trend"] == 1 else "NED ▼"
+
+
+# ---------------------------------------------------------------- diagram
+def chart_png(inst, d1, ctx, acts=(), days=120, ax=None):
+    """Dagscandles med grön/röd bakgrund för trend, dipp-nivå och nya signalers SL/mål."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+    own = ax is None
+    if own:
+        plt.style.use("dark_background")
+        fig, ax = plt.subplots(figsize=(8, 4.5), dpi=110)
+        fig.patch.set_facecolor("#111418")
+    ax.set_facecolor("#111418")
+    allctx = day_context(d1)
+    B, C = d1[-days:], allctx[-days:]
+    n = len(B); dec = inst["dec"]
+    for x, cx in enumerate(C):  # trendbakgrund
+        if cx:
+            ax.axvspan(x - 0.5, x + 0.5, color="#1b5e20" if cx["trend"] == 1 else "#5e1b1b", alpha=0.35, lw=0)
+    for x, b in enumerate(B):
+        col = "#26a69a" if b["c"] >= b["o"] else "#ef5350"
+        ax.plot([x, x], [b["l"], b["h"]], color=col, lw=0.8)
+        ax.add_patch(Rectangle((x - 0.35, min(b["o"], b["c"])), 0.7, max(abs(b["c"] - b["o"]), 1e-12), color=col))
+    fs = 8 if own else 6
+
+    def hline(y, col, txt, ls="-."):
+        ax.hlines(y, -0.5, n - 0.5, color=col, lw=1, ls=ls)
+        ax.text(n + 0.5, y, f" {txt} {num(y, dec)}", color=col, va="center", fontsize=fs)
+    has_entry = any(a["type"] == "entry" for a in acts)
+    if ctx and not has_entry and "DIPP" in inst["sleeves"]:
+        if ctx["trend"] == 1:
+            hline(ctx["dip"], "#4fc3f7", "Dippköp under")
+        elif not inst["long_only"]:
+            hline(ctx["rally"], "#ffb74d", "Sälj över")
+    for a in acts:
+        if a["type"] == "entry":
+            hline(a["sl"], "#ef5350", "Stop loss", "--")
+            if a["target"]:
+                hline(a["target"], "#66bb6a", "Mål", "--")
+            ax.annotate("KÖP" if a["dir"] == 1 else "SÄLJ", (n - 1, a["price"]), xytext=(n - 12, a["price"]),
+                        color="#ffffff", fontsize=fs + 1, fontweight="bold", va="center",
+                        arrowprops=dict(arrowstyle="->", color="#ffffff"))
+    col = "#26a69a" if ctx and ctx["trend"] == 1 else "#ef5350"
+    ax.set_title(f"{inst['mt5']} ({inst['name']}) – Trend: {trend_text(ctx)}   nu {num(B[-1]['c'], dec)}",
+                 color=col, fontsize=12 if own else 8, loc="left")
+    ax.set_xlim(-1, n + (14 if own else 18))
+    ticks = list(range(0, n, 30 if own else 40))
+    ax.set_xticks(ticks)
+    ax.set_xticklabels([datetime.fromtimestamp(B[t]["t"], timezone.utc).strftime("%d %b") for t in ticks], fontsize=fs)
+    ax.tick_params(colors="#9aa0a6", labelsize=fs)
+    ax.grid(alpha=0.12)
+    for s in ax.spines.values():
+        s.set_color("#333")
+    if own:
+        ax.text(0.01, 0.02, "Grön bakgrund = upptrend, röd = nedtrend", transform=ax.transAxes, fontsize=7, color="#9aa0a6")
+        fig.tight_layout()
+        buf = io.BytesIO(); fig.savefig(buf, format="png"); plt.close(fig)
+        return buf.getvalue()
+
+
+def overview_png(items):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.style.use("dark_background")
+    rows = (len(items) + 1) // 2
+    fig, axs = plt.subplots(rows, 2, figsize=(10, 2.6 * rows), dpi=100, squeeze=False)
+    fig.patch.set_facecolor("#111418")
+    for k, ax in enumerate(axs.flat):
+        if k < len(items):
+            inst, res = items[k]
+            chart_png(inst, res["d1"], res["ctx"], (), days=90, ax=ax)
+        else:
+            ax.axis("off")
+    fig.tight_layout()
+    buf = io.BytesIO(); fig.savefig(buf, format="png"); plt.close(fig)
+    return buf.getvalue()
+
+
+# ---------------------------------------------------------------- telegram
+def tg_targets():
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chats = [c.strip() for c in os.environ.get("TELEGRAM_CHAT_ID", "").split(",") if c.strip()]
+    return token, chats
+
+
+def tg_call(token, method, data, files=None):
+    url = f"https://api.telegram.org/bot{token}/{method}"
+    if files:
+        bnd = uuid.uuid4().hex; body = io.BytesIO()
+        for k, v in data.items():
+            body.write(f"--{bnd}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode())
+        for k, (fname, content) in files.items():
+            body.write(f"--{bnd}\r\nContent-Disposition: form-data; name=\"{k}\"; filename=\"{fname}\"\r\n"
+                       f"Content-Type: image/png\r\n\r\n".encode())
+            body.write(content); body.write(b"\r\n")
+        body.write(f"--{bnd}--\r\n".encode())
+        req = urllib.request.Request(url, data=body.getvalue(), headers={"Content-Type": f"multipart/form-data; boundary={bnd}"})
+    else:
+        req = urllib.request.Request(url, data=urllib.parse.urlencode(data).encode())
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.load(r).get("ok", False)
+
+
+def send(text, png=None, save_as=None):
+    """Skicka bild med text (eller bara text). Utan Telegram: skriv ut och spara bilden lokalt."""
+    print("\n" + text)
+    token, chats = tg_targets()
     if not token or not chats:
+        if png and save_as:
+            open(save_as, "wb").write(png); print(f"(bild sparad: {save_as})")
         print("(Telegram ej konfigurerat – ingen notis skickad)")
         return True
     ok = True
     for chat in chats:
-        data = urllib.parse.urlencode({"chat_id": chat, "text": text}).encode()
         try:
-            with urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data=data, timeout=30) as r:
-                ok &= json.load(r).get("ok", False)
+            if png and len(text) <= 1024:
+                ok &= tg_call(token, "sendPhoto", {"chat_id": chat, "caption": text}, {"photo": ("chart.png", png)})
+            else:
+                if png:
+                    ok &= tg_call(token, "sendPhoto", {"chat_id": chat}, {"photo": ("chart.png", png)})
+                ok &= tg_call(token, "sendMessage", {"chat_id": chat, "text": text})
         except Exception as e:  # skriv inte ut token
             print(f"Telegram-fel för chat {chat}: {type(e).__name__}")
             ok = False
     return ok
 
 
+def safe_png(fn, *args):
+    try:
+        return fn(*args)
+    except Exception as e:  # diagram får aldrig stoppa en signal
+        print(f"Diagramfel: {type(e).__name__}: {e}")
+        return None
+
+
+# ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--always", action="store_true", help="skicka status även utan signaler (test)")
+    ap.add_argument("--always", action="store_true", help="skicka översikt även utan signaler (test)")
     a = ap.parse_args()
     now_dt = datetime.now(timezone.utc); now = now_dt.timestamp()
-    daily_run = now_dt.hour == 0                       # dagsstängning 00 UTC
-    weekly = now_dt.weekday() == 4 and now_dt.hour == 20  # fredag kväll = veckostatus
+    daily_run = now_dt.hour == 0                          # dagsstängning 00 UTC
+    weekly = now_dt.weekday() == 4 and now_dt.hour == 20  # fredag kväll = veckoöversikt
 
-    acts, opens, errors, stamp = [], [], [], "?"
+    results, errors, ok = [], [], True
     for inst in INSTRUMENTS:
         res = None
-        for _ in range(2):  # ett nytt försök vid nätverksfel
+        for attempt in range(2):  # ett nytt försök vid nätverksfel
             try:
                 res = check(inst, now, daily_run); break
             except Exception as e:
                 res = {"error": f"{type(e).__name__}: {e}"}
-        print(f"[{inst['name']}] {json.dumps(res, ensure_ascii=False)}")
+                time.sleep(2)
+        time.sleep(0.5)
         if "error" in res:
-            errors.append(f"{inst['name']}: {res['error']}"); continue
-        stamp = res["hour"]
-        acts += res["actions"]; opens += res["open"]
+            print(f"[{inst['mt5']}] FEL {res['error']}")
+            errors.append(f"{inst['mt5']}: {res['error']}"); continue
+        print(f"[{inst['mt5']}] pris {res['price']} trend {trend_text(res['ctx'])} "
+              f"signaler {len(res['actions'])} öppna {len(res['open'])}")
+        results.append((inst, res))
 
-    status = ["Öppna positioner:"] + [f"• {o}" for o in opens] if opens else ["Inga öppna positioner."]
-    if acts:
-        msg = [f"QuantEdge – {stamp} UTC – {len(acts)} signal(er)", ""] + acts + [""] + status
+    sent_any = False
+    for inst, res in results:
+        if not res["actions"]:
+            continue
+        text = "\n\n".join(action_text(inst, x) for x in res["actions"])
+        png = safe_png(chart_png, inst, res["d1"], res["ctx"], res["actions"])
+        ok &= send(text, png, f"signal_{inst['mt5']}.png"); sent_any = True
+
+    if errors and len(errors) == len(INSTRUMENTS):
+        ok &= send("QuantEdge: datafel – ingen signalkontroll denna gång.\n" + "\n".join(errors))
+    elif a.always or (weekly and not sent_any):
+        lines = ["📊 Veckoöversikt" if weekly and not a.always else "📊 Översikt", ""]
+        lines += [f"{i['mt5']}: trend {trend_text(r['ctx'])}" for i, r in results]
+        opens = [open_text(i, o) for i, r in results for o in r["open"]]
+        lines += ["", "Öppna positioner:"] + opens if opens else ["", "Inga öppna positioner."]
         if errors:
-            msg.append("Datafel: " + "; ".join(errors))
-        msg.append("\nRiskera högst 0,5–1 % av kontot per signal. Lägg alltid in stop loss.")
-        text = "\n".join(msg)
-    elif errors and len(errors) == len(INSTRUMENTS):
-        text = "QuantEdge: datafel – ingen signalkontroll denna gång (" + "; ".join(errors) + ")"
-    elif a.always or weekly:
-        head = "Veckostatus" if weekly and not a.always else "Status"
-        text = "\n".join([f"QuantEdge {head} ({stamp} UTC) – inga nya signaler.", ""] + status)
-    else:
-        text = None
-
-    if text:
-        print("\n" + text)
-        if not send_telegram(text):
-            sys.exit(1)
-    else:
-        print(f"\nInga nya signaler ({stamp} UTC) – ingen notis skickad.")
+            lines += ["", "Datafel: " + "; ".join(errors)]
+        png = safe_png(overview_png, results)
+        ok &= send("\n".join(lines), png, "oversikt.png")
+    elif not sent_any:
+        print("Inga nya signaler – ingen notis skickad.")
+    if not ok:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
