@@ -2,7 +2,8 @@ name: QuantEdge guld/dollar-signaler
 
 on:
   schedule:
-    - cron: "7 0 * * 2-6"   # 00:07 UTC tis–lör = efter varje stängd handelsdag mån–fre
+    - cron: "5 * * * 1-5"   # varje timme mån–fre (dippar mitt på dagen)
+    - cron: "5 0 * * 6"     # lördag 00:05 UTC = fredagens dagsstängning
   workflow_dispatch:
     inputs:
       always:
@@ -23,6 +24,4 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          QE_EQUITY: ${{ vars.QE_EQUITY || '10000' }}
-          QE_RISK: ${{ vars.QE_RISK || '0.005' }}
         run: python qe_signals.py ${{ github.event.inputs.always == 'true' && '--always' || '' }}

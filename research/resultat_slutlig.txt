@@ -1,4 +1,8 @@
-GAMMAL (H4, köp+sälj): affärer/år=136 win=24% PF=0.92 R/år=-1.79 maxDD=56.5R Sharpe=-0.10  [2019-22 PF 0.65 | 2023-26 PF 1.16]
-   per år (R): 2019:+0.4 2020:-3.8 2021:-18.4 2022:-4.2 2023:+4.4 2024:-18.1 2025:+20.4 2026:+6.5
-NY (D1, 4 delar, bara köp): affärer/år=15 win=49% PF=2.11 R/år=+1.45 maxDD=7.1R Sharpe=+0.36  [2019-22 PF 0.46 | 2023-26 PF 3.67]
-   per år (R): 2019:-0.0 2020:+0.2 2021:-1.8 2022:-0.8 2023:-1.6 2024:+3.7 2025:+9.4 2026:+1.1
+TREND20        affärer/år= 3.6 win= 38% PF=1.41 R/år=+0.82 maxDD=9.9R
+TREND55        affärer/år= 2.2 win= 31% PF=2.23 R/år=+2.00 maxDD=12.5R
+MOMENTUM       affärer/år= 3.2 win= 30% PF=5.76 R/år=+1.94 maxDD=11.3R
+DIPP (timme)   affärer/år= 5.2 win= 68% PF=1.54 R/år=+0.74 maxDD=4.2R
+PORTFÖLJ HELA 2019-26 affärer/år=14.3 win= 46% PF=2.02 R/år=+5.50 maxDD=29.5R Sharpe=+0.34
+PORTFÖLJ 2019-22      affärer/år=14.5 win= 35% PF=0.43 R/år=-3.00 maxDD=21.1R Sharpe=-0.36
+PORTFÖLJ 2023-26      affärer/år=14.9 win= 58% PF=3.39 R/år=+12.33 maxDD=29.5R Sharpe=+0.61
+Per år (R, 1R = risk per signal): 2019:-0.0 2020:+1.3 2021:-7.5 2022:-3.3 2023:-7.0 2024:+14.1 2025:+38.1 2026:+3.5
