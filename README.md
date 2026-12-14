@@ -8,7 +8,7 @@ Inga inställningar behövs utöver Telegram.
 
 | MT5-symbol | Signaler | Riktning |
 |---|---|---|
-| **XAUUSD** (guld) | DIPP, TREND20, TREND55, MOMENTUM | endast köp |
+| **XAUUSD** (guld) | DIPP, TREND55, MOMENTUM | endast köp |
 | **BTCUSD** (bitcoin) | DIPP, TREND20, TREND55, MOMENTUM | endast köp |
 | **EURUSD** | DIPP | köp och sälj |
 
@@ -44,7 +44,12 @@ trend/momentum på EURUSD (förlorade). Kod och resultat i `research/`.
 ## Inställningar
 
 Lotstorlek i notisen gäller ett cent-konto i euro på ca 500 kr (45 €), 1 % risk, och "HOPPA ÖVER" om minsta lot
-riskerar mer än 3 %. Ändras i `ACCOUNT_EUR` i qe_signals.py när kontot växer.
+riskerar mer än 3 %. Ändras i `ACCOUNT_EUR` i qe_signals.py när kontot växer. Dippköp får dubbel risk (2 %).
+
+**Nyhetsfilter:** inga nya affärer ±24 h runt Fed-räntebesked och USA:s jobbsiffror (ForexFactorys kalender,
+med inbyggd reserv). Då kommer i stället "⏸️ HOPPA ÖVER". Öppna affärer påverkas inte.
+Förbättringarna (guld utan TREND20, dubbel dipprisk, nyhetsfilter) testades i `research/forbattringar/`:
+Sharpe 0,93 → 1,04 och största nedgång 49 → 41 R, lika i båda halvorna av 2020–26.
 
 Secrets: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. Test: Actions → QuantEdge signaler → Run workflow.
 

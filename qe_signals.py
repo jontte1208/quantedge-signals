@@ -37,12 +37,15 @@ DAILY_SLEEVES = [("DON", 20, 2.0, "TREND20"), ("DON", 55, 2.0, "TREND55"), ("MOM
 # Cent-konto i euro: 500 kr ≈ 45 € (= 4 500 eurocent). 1 cent-lot = 1/100 av standardlot.
 # Mål 1 % risk per signal, "hoppa över" om minsta lot riskerar mer än 3 %.
 ACCOUNT_EUR, RISK, MAX_RISK = 45.0, 0.01, 0.03
+RISK_MULT = {"DIPP": 2.0}   # dippköp får dubbel risk (sprider risken bättre, test 2020–26)
+NEWS_H = 24 * HOUR          # inga nya affärer ±24 h runt Fed-räntebesked och USA:s jobbsiffror
+NEWS = []                   # [(tid, namn)] fylls i main()
 EURUSD_RATE = {"v": 1.08}  # uppdateras med senaste EURUSD-pris vid varje körning
 
 # mt5 = symbol i MT5, pair = Kraken-par för priset, weekend = handlas även lör/sön
 INSTRUMENTS = [
     {"mt5": "XAUUSD", "name": "Guld", "pair": "PAXGUSD", "dec": 1, "long_only": True, "weekend": False, "cent_units": 1,
-     "sleeves": ["DIPP", "TREND20", "TREND55", "MOMENTUM"]},
+     "sleeves": ["DIPP", "TREND55", "MOMENTUM"]},   # TREND20 borttagen för guld (svag i test 2020–26)
     {"mt5": "BTCUSD", "name": "Bitcoin", "pair": "XBTUSD", "dec": 0, "long_only": True, "weekend": True, "cent_units": 0.01,
      "sleeves": ["DIPP", "TREND20", "TREND55", "MOMENTUM"]},
     {"mt5": "EURUSD", "name": "Euro/Dollar", "pair": "EURUSD", "dec": 5, "long_only": False, "weekend": False, "cent_units": 1000,
@@ -211,7 +214,7 @@ def trend_levels(d1, p):
     return out
 
 
-def touch_step(st, b, x, k, long_only):
+def touch_step(st, b, x, k, long_only, allow=lambda t: True):
     """Ett steg i direktmodellen: affär i samma stund som priset rör nivån.
     st = {"d","ep","stop"}; returnerar händelser [(typ, d, pris, ep, stop)]. Samma logik som research/touch.py."""
     ev = []
@@ -228,6 +231,8 @@ def touch_step(st, b, x, k, long_only):
         ev.append(("exit", -1, max(b["o"], x["xhi"]), st["ep"], st["stop"])); st["d"] = 0
     if st["d"] == 0 and not ev:
         nd = 1 if b["h"] >= x["hi"] else (-1 if b["l"] <= x["lo"] and not long_only else 0)
+        if nd and not allow(b["t"]):
+            ev.append(("skip", nd, max(b["o"], x["hi"]) if nd == 1 else min(b["o"], x["lo"]), 0, 0)); nd = 0
         if nd:
             fill = max(b["o"], x["hi"]) if nd == 1 else min(b["o"], x["lo"])
             st.update(d=nd, ep=fill, stop=fill - nd * k * x["atr"])
@@ -245,20 +250,22 @@ def trend_touch(inst, d1, intraday, p, k, name, w0, w1, bar_len, h1=()):
     hstart = h1[0]["t"] - h1[0]["t"] % DAY + DAY if h1 else today0   # första hela dagen med timdata
     j = 1
     while j < len(d1) and d1[j]["t"] < hstart:
-        touch_step(st, d1[j], lv[j - 1], k, inst["long_only"]); j += 1
+        touch_step(st, d1[j], lv[j - 1], k, inst["long_only"], news_ok); j += 1
     day_idx = {b["t"]: i for i, b in enumerate(d1)}
     for b in h1:
         if hstart <= b["t"] < today0:
             i = day_idx.get(b["t"] - b["t"] % DAY)
             if i:
-                touch_step(st, b, lv[i - 1], k, inst["long_only"])
+                touch_step(st, b, lv[i - 1], k, inst["long_only"], news_ok)
     today = [b for b in intraday if b["t"] >= today0]
     acts = []
     for b in today:
-        for (typ, d, px, ep, stop) in touch_step(st, b, lv[-1], k, inst["long_only"]):
+        for (typ, d, px, ep, stop) in touch_step(st, b, lv[-1], k, inst["long_only"], news_ok):
             if not (w0 < b["t"] + bar_len <= w1):
                 continue
-            if typ == "entry":
+            if typ == "skip":
+                acts.append({"type": "skip", "dir": d, "sleeve": name, "price": px, "news": news_near(b["t"])})
+            elif typ == "entry":
                 acts.append({"type": "entry", "dir": d, "sleeve": name, "price": px, "sl": stop, "target": None})
             elif typ == "exit":
                 acts.append({"type": "exit", "dir": d, "sleeve": name, "price": px,
@@ -269,6 +276,86 @@ def trend_touch(inst, d1, intraday, p, k, name, w0, w1, bar_len, h1=()):
     opened = {"dir": st["d"], "sleeve": name, "entry": st["ep"], "sl": st["stop"],
               "pct": (last - st["ep"]) / st["ep"] * st["d"] * 100} if st["d"] else None
     return acts, opened, lv[-1]
+
+
+def nfp_times(y0, y1):
+    """USA:s jobbsiffror: normalt första fredagen i månaden 13:30 UTC (reserv om kalendern inte nås)."""
+    out = []
+    for y in range(y0, y1 + 1):
+        for m in range(1, 13):
+            d = datetime(y, m, 1, 13, 30, tzinfo=timezone.utc)
+            while d.weekday() != 4:
+                d = d.replace(day=d.day + 1)
+            out.append((d.timestamp(), "USA:s jobbsiffror (NFP)"))
+    return out
+
+
+FOMC_DATES = """2020-01-29 2020-03-03 2020-03-15 2020-04-29 2020-06-10 2020-07-29 2020-09-16 2020-11-05 2020-12-16
+2021-01-27 2021-03-17 2021-04-28 2021-06-16 2021-07-28 2021-09-22 2021-11-03 2021-12-15
+2022-01-26 2022-03-16 2022-05-04 2022-06-15 2022-07-27 2022-09-21 2022-11-02 2022-12-14
+2023-02-01 2023-03-22 2023-05-03 2023-06-14 2023-07-26 2023-09-20 2023-11-01 2023-12-13
+2024-01-31 2024-03-20 2024-05-01 2024-06-12 2024-07-31 2024-09-18 2024-11-07 2024-12-18
+2025-01-29 2025-03-19 2025-05-07 2025-06-18 2025-07-30 2025-09-17 2025-10-29 2025-12-10
+2026-01-28 2026-03-18 2026-04-29 2026-06-17 2026-07-29 2026-09-16 2026-10-28 2026-12-09""".split()
+
+
+def fetch_calendar():
+    """Veckans stora USA-nyheter från ForexFactorys kalender (Fed-räntebesked, jobbsiffror)."""
+    req = urllib.request.Request("https://nfs.faireconomy.media/ff_calendar_thisweek.json",
+                                 headers={"User-Agent": "Mozilla/5.0 (signal-bot)"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        data = json.loads(r.read().decode())
+    out = []
+    for e in data:
+        t = (e.get("title") or "").lower()
+        if e.get("country") != "USD" or e.get("impact") != "High":
+            continue
+        if "non-farm" in t or "federal funds rate" in t or "fomc statement" in t:
+            ts = datetime.fromisoformat(e["date"]).timestamp()
+            out.append((ts, "Fed-räntebesked" if "non-farm" not in t else "USA:s jobbsiffror (NFP)"))
+    return out
+
+
+def load_news(state, now):
+    """Historiska + kommande nyheter. Kalendern hämtas högst var 6:e timme och sparas i state."""
+    cal = state.get("cal", {"ts": 0, "ev": []})
+    if now - cal["ts"] > 6 * HOUR:
+        try:
+            new = fetch_calendar()
+            seen = {round(t) for t, _ in cal["ev"]}
+            cal["ev"] = [e for e in cal["ev"] if e[0] > now - 60 * DAY] + [list(e) for e in new if round(e[0]) not in seen]
+            cal["ts"] = now
+        except Exception as e:
+            print(f"Nyhetskalender ej nåbar ({type(e).__name__}) – använder reserv")
+            cal["ts"] = now - 5 * HOUR   # nytt försök om en timme
+    state["cal"] = cal
+    y = datetime.fromtimestamp(now, timezone.utc).year
+    ev = [(datetime.fromisoformat(d).replace(hour=19, tzinfo=timezone.utc).timestamp(), "Fed-räntebesked") for d in FOMC_DATES]
+    nfp = nfp_times(2019, y + 1)
+    live = [tuple(e) for e in cal["ev"]]
+    # kalenderns jobbsiffror ersätter den uträknade fredagen samma månad
+    live_months = {datetime.fromtimestamp(t, timezone.utc).strftime("%Y%m") for t, n in live if "NFP" in n}
+    nfp = [e for e in nfp if datetime.fromtimestamp(e[0], timezone.utc).strftime("%Y%m") not in live_months]
+    NEWS[:] = sorted(ev + nfp + live)
+
+
+def se_time(t):
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.fromtimestamp(t, ZoneInfo("Europe/Stockholm")).strftime("%d/%m kl %H:%M")
+    except Exception:
+        return datetime.fromtimestamp(t, timezone.utc).strftime("%d/%m kl %H:%M UTC")
+
+
+def news_near(t):
+    for e, name in NEWS:
+        if e - NEWS_H <= t <= e + NEWS_H:
+            return (e, name)
+    return None
+
+
+def news_ok(t):
+    return news_near(t) is None
 
 
 def check(inst, now, w0, w1):
@@ -288,9 +375,15 @@ def check(inst, now, w0, w1):
         ctx = dip_context(h1, d1)
         hatr = [x["atr"] if x else None for x in ctx]
         tgt = lambda i, d: ctx[i]["top"] if d == 1 else ctx[i]["bot"]
-        sig = dip_signals(h1, ctx)
+        raw = dip_signals(h1, ctx)
+        sig = ([0 if e and not news_ok(h1[i]["t"]) else e for i, e in enumerate(raw[0])], raw[1], raw[2])
         for kk in range(len(h1)):
             if in_win(h1[kk]["t"], HOUR):
+                e = raw[0][kk]
+                if e and sig[0][kk] == 0 and (e == 1 or not inst["long_only"]):
+                    pos, _ = replay(h1[:kk + 1], hatr[:kk + 1], *(x[:kk + 1] for x in sig), DIP_STOP, inst["long_only"])
+                    if not pos:
+                        acts.append({"type": "skip", "dir": e, "sleeve": "DIPP", "price": h1[kk]["c"], "news": news_near(h1[kk]["t"])})
                 a, _ = sleeve_actions(inst, h1[:kk + 1], hatr[:kk + 1], tuple(x[:kk + 1] for x in sig), DIP_STOP, "DIPP", tgt)
                 acts += a
         _, o = sleeve_actions(inst, h1, hatr, sig, DIP_STOP, "DIPP", tgt)
@@ -329,10 +422,10 @@ def side(inst, d):
     return "KÖP" if d == 1 else "SÄLJ"
 
 
-def lot_text(inst, dist):
+def lot_text(inst, dist, sleeve=""):
     """Lotstorlek för cent-kontot (enheter per 1,00 cent-lot: guld 1 oz, BTC 0,01, EURUSD 1 000 EUR)."""
     eur_per_001 = 0.01 * inst["cent_units"] * dist / EURUSD_RATE["v"]   # risk i € för 0,01 cent-lot
-    lots = int(ACCOUNT_EUR * RISK / eur_per_001) / 100
+    lots = int(ACCOUNT_EUR * RISK * RISK_MULT.get(sleeve, 1.0) / eur_per_001) / 100
     if lots < 0.01:
         r = eur_per_001 / ACCOUNT_EUR
         if r > MAX_RISK:
@@ -350,9 +443,15 @@ def action_text(inst, a):
                  f"Pris: {num(a['price'], dec)}",
                  f"Stop loss: {num(a['sl'], dec)}",
                  f"Mål: {num(a['target'], dec)}" if a["target"] else "Mål: inget – vänta på STÄNG-signal",
-                 lot_text(inst, abs(a["price"] - a["sl"])),
+                 lot_text(inst, abs(a["price"] - a["sl"]), a["sleeve"]),
                  f"Varför: {TYPE_TEXT[a['sleeve']][d]}"]
         return "\n".join(lines)
+    if a["type"] == "skip":
+        e, name = a["news"] or (0, "stor nyhet")
+        when = se_time(e) if e else ""
+        return (f"⏸️ HOPPA ÖVER {side(inst, d)} {t} ({inst['name']})\n"
+                f"Signal vid {num(a['price'], dec)}, men {name} {when} (svensk tid).\n"
+                f"Nya affärer nära stora nyheter gick sämre i testerna – vänta på nästa signal.")
     if a["type"] == "exit":
         return (f"🔵 STÄNG {side(inst, d)} {t} ({inst['name']})\n"
                 f"Pris: {num(a['price'], dec)}\nResultat: {pct(a['pct'])}\nVarför: {a['why']} ({a['sleeve']})")
@@ -403,7 +502,7 @@ def chart_png(inst, d1, ctx, acts=(), days=120, ax=None, levels=None):
             hline(ctx["dip"], "#4fc3f7", "Dippköp under")
         elif not inst["long_only"]:
             hline(ctx["rally"], "#ffb74d", "Sälj över")
-    lv20 = (levels or {}).get("TREND20")
+    lv20 = (levels or {}).get("TREND20") or (levels or {}).get("TREND55")
     if lv20 and not has_entry:
         hline(lv20["hi"], "#ce93d8", "Trendköp över", ":")
     for a in acts:
@@ -518,7 +617,7 @@ def demo(now):
         inst, r = data[sym]; c = r["ctx"]; px = r["price"]
         a = a(px, c["atr"], c)
         text = "🧪 EXEMPEL – ingen riktig signal\n\n" + action_text(inst, a)
-        png = safe_png(chart_png, inst, r["d1"], c, [a], 120, None, r.get("levels"))
+        png = safe_png(chart_png, inst, r["d1"], c, [a] if a["type"] != "skip" else [], 120, None, r.get("levels"))
         return send(text, png, f"exempel_{sym}_{a['type']}.png")
     ok = send("🧪 Här kommer exempel på hur signalerna ser ut. Inget av detta är riktiga signaler.")
     ok &= ex("BTCUSD", lambda px, atr, c: {"type": "entry", "dir": 1, "sleeve": "DIPP", "price": px,
@@ -530,6 +629,8 @@ def demo(now):
     ok &= ex("XAUUSD", lambda px, atr, c: {"type": "exit", "dir": 1, "sleeve": "DIPP", "price": px,
                                          "pct": 6.8, "why": "målet nått"})
     ok &= ex("EURUSD", lambda px, atr, c: {"type": "stop", "dir": -1, "sleeve": "DIPP", "price": px, "pct": -1.9})
+    ok &= ex("XAUUSD", lambda px, atr, c: {"type": "skip", "dir": 1, "sleeve": "DIPP", "price": px,
+                                         "news": (now + 20 * HOUR, "Fed-räntebesked")})
     if not ok:
         sys.exit(1)
 
@@ -554,6 +655,7 @@ def main():
     last = state.get("last_w1")
     # minne av skickade signaler: samma signal (marknad + typ + riktning + strategi) skickas max en gång per 20 h
     sent = {k: v for k, v in state.get("sent", {}).items() if now - v < 3 * DAY}
+    load_news(state, now)
     # fönster = från förra körningens slut (max 6 timmar bakåt), så inget missas eller skickas dubbelt
     w0 = last if last and w1 - 6 * HOUR <= last <= w1 else w1 - step
     t20 = w1 - w1 % DAY + 20 * HOUR; t20 -= DAY if t20 > w1 else 0     # senaste kl 20 UTC
@@ -589,7 +691,7 @@ def main():
         if not fresh:
             continue
         text = "\n\n".join(action_text(inst, x) for x in fresh)
-        png = safe_png(chart_png, inst, res["d1"], res["ctx"], fresh, 120, None, res.get("levels"))
+        png = safe_png(chart_png, inst, res["d1"], res["ctx"], [x for x in fresh if x["type"] != "skip"], 120, None, res.get("levels"))
         ok &= send(text, png, f"signal_{inst['mt5']}.png"); sent_any = True
 
     all_err = errors and len(errors) == len(INSTRUMENTS)
