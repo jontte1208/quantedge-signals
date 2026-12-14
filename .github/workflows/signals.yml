@@ -9,6 +9,10 @@ on:
         description: "Skicka översikt även utan signaler (test)"
         type: boolean
         default: true
+      demo:
+        description: "Skicka EXEMPEL på köp/sälj-meddelanden (inga riktiga signaler)"
+        type: boolean
+        default: false
 
 concurrency:
   group: quantedge-signaler   # en körning i taget, i tur och ordning
@@ -37,7 +41,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           QE_CHECK_MIN: "5"
           QE_STATE_FILE: state.json
-        run: python qe_signals.py ${{ github.event.inputs.always == 'true' && '--always' || '' }}
+        run: python qe_signals.py ${{ github.event.inputs.demo == 'true' && '--demo' || (github.event.inputs.always == 'true' && '--always' || '') }}
       - name: Spara kontrolltid
         uses: actions/cache/save@v4
         with:

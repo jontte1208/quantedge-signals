@@ -509,11 +509,39 @@ def safe_png(fn, *args):
 
 
 # ---------------------------------------------------------------- main
+def demo(now):
+    """Skickar påhittade exempel på alla meddelandetyper, med dagens riktiga grafer. Rör inte sparat läge."""
+    data = {}
+    for inst in INSTRUMENTS:
+        data[inst["mt5"]] = (inst, check(inst, now, now, now)); time.sleep(0.5)
+    def ex(sym, a):
+        inst, r = data[sym]; c = r["ctx"]; px = r["price"]
+        a = a(px, c["atr"], c)
+        text = "🧪 EXEMPEL – ingen riktig signal\n\n" + action_text(inst, a)
+        png = safe_png(chart_png, inst, r["d1"], c, [a], 120, None, r.get("levels"))
+        return send(text, png, f"exempel_{sym}_{a['type']}.png")
+    ok = send("🧪 Här kommer exempel på hur signalerna ser ut. Inget av detta är riktiga signaler.")
+    ok &= ex("BTCUSD", lambda px, atr, c: {"type": "entry", "dir": 1, "sleeve": "DIPP", "price": px,
+                                         "sl": px - DIP_STOP * atr, "target": max(c["top"], px + atr)})
+    ok &= ex("EURUSD", lambda px, atr, c: {"type": "entry", "dir": -1, "sleeve": "DIPP", "price": px,
+                                         "sl": px + DIP_STOP * atr, "target": min(c["bot"], px - atr)})
+    ok &= ex("BTCUSD", lambda px, atr, c: {"type": "entry", "dir": 1, "sleeve": "TREND20", "price": px,
+                                         "sl": px - 2 * atr, "target": None})
+    ok &= ex("XAUUSD", lambda px, atr, c: {"type": "exit", "dir": 1, "sleeve": "DIPP", "price": px,
+                                         "pct": 6.8, "why": "målet nått"})
+    ok &= ex("EURUSD", lambda px, atr, c: {"type": "stop", "dir": -1, "sleeve": "DIPP", "price": px, "pct": -1.9})
+    if not ok:
+        sys.exit(1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--always", action="store_true", help="skicka översikt även utan signaler (test)")
+    ap.add_argument("--demo", action="store_true", help="skicka exempel på alla signaltyper (test)")
     a = ap.parse_args()
     now = datetime.now(timezone.utc).timestamp()
+    if a.demo:
+        return demo(now)
     step = CHECK_MIN * 60
     w1 = now // step * step
     state_file = os.environ.get("QE_STATE_FILE", "")
