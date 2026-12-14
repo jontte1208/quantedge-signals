@@ -517,12 +517,15 @@ def main():
     step = CHECK_MIN * 60
     w1 = now // step * step
     state_file = os.environ.get("QE_STATE_FILE", "")
-    last = None
+    state = {}
     if state_file and os.path.exists(state_file):
         try:
-            last = json.load(open(state_file)).get("last_w1")
+            state = json.load(open(state_file))
         except Exception:
-            last = None
+            state = {}
+    last = state.get("last_w1")
+    # minne av skickade signaler: samma signal (marknad + typ + riktning + strategi) skickas max en gång per 20 h
+    sent = {k: v for k, v in state.get("sent", {}).items() if now - v < 3 * DAY}
     # fönster = från förra körningens slut (max 6 timmar bakåt), så inget missas eller skickas dubbelt
     w0 = last if last and w1 - 6 * HOUR <= last <= w1 else w1 - step
     t20 = w1 - w1 % DAY + 20 * HOUR; t20 -= DAY if t20 > w1 else 0     # senaste kl 20 UTC
@@ -548,13 +551,24 @@ def main():
 
     sent_any = False
     for inst, res in results:
-        if not res["actions"]:
+        fresh = []
+        for x in res["actions"]:
+            key = f"{inst['mt5']}|{x['sleeve']}|{x['type']}|{x['dir']}"
+            if now - sent.get(key, 0) < 20 * HOUR:
+                print(f"[{inst['mt5']}] redan skickad, hoppar över: {key}")
+                continue
+            sent[key] = now; fresh.append(x)
+        if not fresh:
             continue
-        text = "\n\n".join(action_text(inst, x) for x in res["actions"])
-        png = safe_png(chart_png, inst, res["d1"], res["ctx"], res["actions"], 120, None, res.get("levels"))
+        text = "\n\n".join(action_text(inst, x) for x in fresh)
+        png = safe_png(chart_png, inst, res["d1"], res["ctx"], fresh, 120, None, res.get("levels"))
         ok &= send(text, png, f"signal_{inst['mt5']}.png"); sent_any = True
 
-    if errors and len(errors) == len(INSTRUMENTS):
+    all_err = errors and len(errors) == len(INSTRUMENTS)
+    if all_err and now - state.get("err_ts", 0) < 6 * HOUR and not a.always:
+        print("Datafel igen – felmeddelande redan skickat senaste 6 h.")
+    elif all_err:
+        state["err_ts"] = now
         ok &= send("QuantEdge: datafel – ingen signalkontroll denna gång.\n" + "\n".join(errors))
     elif a.always or (weekly and not sent_any):
         lines = ["📊 Veckoöversikt" if weekly and not a.always else "📊 Översikt", ""]
@@ -570,7 +584,9 @@ def main():
     if not ok:
         sys.exit(1)
     if state_file:
-        json.dump({"last_w1": w1}, open(state_file, "w"))
+        # vid datafel flyttas inte fönstret fram: nästa körning tittar om på samma tid (minnet stoppar dubbletter)
+        state.update(last_w1=w0 if errors else w1, sent=sent)
+        json.dump(state, open(state_file, "w"))
 
 
 if __name__ == "__main__":
