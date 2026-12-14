@@ -33,8 +33,10 @@ ATR_N = 20
 DIP_K, DIP_LOOK, DIP_STOP, TREND_DAYS = 2.5, 10, 2.5, 120
 DAILY_SLEEVES = [("DON", 20, 2.0, "TREND20"), ("DON", 55, 2.0, "TREND55"), ("MOM", TREND_DAYS, 5.0, "MOMENTUM")]
 
-# Cent-konto: 500 kr ≈ 5 000 USC. 1 cent-lot = 1/100 av standardlot. Mål 1 % risk, hoppa över över 3 %.
-ACCOUNT_USC, RISK, MAX_RISK = 5000, 0.01, 0.03
+# Cent-konto i euro: 500 kr ≈ 45 € (= 4 500 eurocent). 1 cent-lot = 1/100 av standardlot.
+# Mål 1 % risk per signal, "hoppa över" om minsta lot riskerar mer än 3 %.
+ACCOUNT_EUR, RISK, MAX_RISK = 45.0, 0.01, 0.03
+EURUSD_RATE = {"v": 1.08}  # uppdateras med senaste EURUSD-pris vid varje körning
 
 # mt5 = symbol i MT5, pair = Kraken-par för priset, weekend = handlas även lör/sön
 INSTRUMENTS = [
@@ -223,6 +225,8 @@ def check(inst, now, daily_run):
         a, o = sleeve_actions(inst, d1, datr, daily_signals(d1, kind, p), k, name)
         acts += a if (daily_run and fresh_d) else []
         opens += [o] if o else []
+    if inst["mt5"] == "EURUSD":
+        EURUSD_RATE["v"] = h1[-1]["c"]
     return {"d1": d1, "price": h1[-1]["c"], "ctx": day_context(d1)[-1], "actions": acts, "open": opens}
 
 
@@ -242,15 +246,15 @@ def side(inst, d):
 
 def lot_text(inst, dist):
     """Lotstorlek för cent-kontot (enheter per 1,00 cent-lot: guld 1 oz, BTC 0,01, EURUSD 1 000 EUR)."""
-    usc_per_001 = 0.01 * inst["cent_units"] * dist * 100          # risk i USC för 0,01 lot
-    lots = int(ACCOUNT_USC * RISK / usc_per_001) / 100
+    eur_per_001 = 0.01 * inst["cent_units"] * dist / EURUSD_RATE["v"]   # risk i € för 0,01 cent-lot
+    lots = int(ACCOUNT_EUR * RISK / eur_per_001) / 100
     if lots < 0.01:
-        r = usc_per_001 / ACCOUNT_USC
+        r = eur_per_001 / ACCOUNT_EUR
         if r > MAX_RISK:
             return f"Lot: HOPPA ÖVER – minsta lot riskerar {num(r * 100, 1)} % av kontot"
         lots = 0.01
-    risk = lots / 0.01 * usc_per_001
-    return f"Lot (cent-konto): {num(lots, 2)} → risk ≈ {num(risk, 0)} USC ({num(risk / ACCOUNT_USC * 100, 1)} %)"
+    risk = lots / 0.01 * eur_per_001
+    return f"Lot (cent-konto): {num(lots, 2)} → risk ≈ {num(risk, 2)} € ({num(risk / ACCOUNT_EUR * 100, 1)} %)"
 
 
 def action_text(inst, a):
