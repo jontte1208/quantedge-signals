@@ -1,6 +1,6 @@
 # QuantEdge – köp-/säljnotiser med diagram via Telegram
 
-Skickar endast notiser – lägger inga ordrar. Körs i GitHub Actions **var 30:e minut, dygnet runt** och skickar
+Skickar endast notiser – lägger inga ordrar. Körs i GitHub Actions **var 5:e minut, dygnet runt** (den minns var den slutade, så inget missas eller skickas dubbelt) och skickar
 en rak signal + ett diagram till Telegram när något händer. Symbolerna är MT5-symboler.
 Inga inställningar behövs utöver Telegram.
 

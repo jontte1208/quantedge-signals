@@ -2,13 +2,17 @@ name: QuantEdge signaler
 
 on:
   schedule:
-    - cron: "2,32 * * * *"   # var 30:e minut (privat repo: ryms i gratisminuterna)
+    - cron: "*/5 * * * *"   # var 5:e minut dygnet runt
   workflow_dispatch:
     inputs:
       always:
         description: "Skicka översikt även utan signaler (test)"
         type: boolean
         default: true
+
+concurrency:
+  group: quantedge-signaler   # en körning i taget, i tur och ordning
+  cancel-in-progress: false
 
 jobs:
   check:
@@ -21,9 +25,21 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+      - name: Hämta senaste kontrolltid
+        uses: actions/cache/restore@v4
+        with:
+          path: state.json
+          key: qe-state-${{ github.run_id }}
+          restore-keys: qe-state-
       - name: Kontrollera signaler och skicka Telegram-notis
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          QE_CHECK_MIN: "30"
+          QE_CHECK_MIN: "5"
+          QE_STATE_FILE: state.json
         run: python qe_signals.py ${{ github.event.inputs.always == 'true' && '--always' || '' }}
+      - name: Spara kontrolltid
+        uses: actions/cache/save@v4
+        with:
+          path: state.json
+          key: qe-state-${{ github.run_id }}

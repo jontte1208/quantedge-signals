@@ -515,9 +515,19 @@ def main():
     a = ap.parse_args()
     now = datetime.now(timezone.utc).timestamp()
     step = CHECK_MIN * 60
-    w1 = now // step * step; w0 = w1 - step          # fönstret sedan förra körningen
-    w1_dt = datetime.fromtimestamp(w1, timezone.utc)
-    weekly = w1_dt.weekday() == 4 and w1_dt.hour == 20 and w1_dt.minute == 0  # fredag 20 UTC
+    w1 = now // step * step
+    state_file = os.environ.get("QE_STATE_FILE", "")
+    last = None
+    if state_file and os.path.exists(state_file):
+        try:
+            last = json.load(open(state_file)).get("last_w1")
+        except Exception:
+            last = None
+    # fönster = från förra körningens slut (max 6 timmar bakåt), så inget missas eller skickas dubbelt
+    w0 = last if last and w1 - 6 * HOUR <= last <= w1 else w1 - step
+    t20 = w1 - w1 % DAY + 20 * HOUR; t20 -= DAY if t20 > w1 else 0     # senaste kl 20 UTC
+    weekly = w0 < t20 <= w1 and datetime.fromtimestamp(t20, timezone.utc).weekday() == 4  # fredag
+    print(f"Kontrollerar {datetime.fromtimestamp(w0, timezone.utc):%Y-%m-%d %H:%M} – {datetime.fromtimestamp(w1, timezone.utc):%H:%M} UTC")
 
     results, errors, ok = [], [], True
     for inst in INSTRUMENTS:
@@ -559,6 +569,8 @@ def main():
         print("Inga nya signaler – ingen notis skickad.")
     if not ok:
         sys.exit(1)
+    if state_file:
+        json.dump({"last_w1": w1}, open(state_file, "w"))
 
 
 if __name__ == "__main__":
