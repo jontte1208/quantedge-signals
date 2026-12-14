@@ -1,0 +1,17 @@
+ALLA affärer 2020-26                             n= 302 snittR=+0.50 vinst%= 51 PF=2.33 summaR=+152.5
+  öppnad 24 h FÖRE nyhet                         n=  12 snittR=+0.05 vinst%= 33 PF=1.09 summaR=+0.7
+  övriga                                         n= 290 snittR=+0.52 vinst%= 51 PF=2.41 summaR=+151.8
+  öppnad 6 h FÖRE nyhet                          n=   6 snittR=-0.45 vinst%= 33 PF=0.35 summaR=-2.7
+  övriga                                         n= 296 snittR=+0.52 vinst%= 51 PF=2.40 summaR=+155.2
+  öppnad 0-6 h EFTER nyhet                       n=   6 snittR=-0.11 vinst%= 33 PF=0.75 summaR=-0.6
+  övriga                                         n= 296 snittR=+0.52 vinst%= 51 PF=2.36 summaR=+153.1
+  öppnad 0-24 h EFTER nyhet                      n=  18 snittR=-0.41 vinst%= 22 PF=0.33 summaR=-7.4
+  övriga                                         n= 284 snittR=+0.56 vinst%= 52 PF=2.54 summaR=+159.8
+  position öppen ÖVER minst en nyhet             n= 147 snittR=+1.28 vinst%= 63 PF=5.79 summaR=+188.7
+  position utan nyhet under tiden                n= 155 snittR=-0.23 vinst%= 39 PF=0.52 summaR=-36.2
+  GULD öppnad 24 h före                          n=   5 snittR=-0.66 vinst%= 20 PF=0.16 summaR=-3.3
+  GULD övriga                                    n=  96 snittR=+0.35 vinst%= 51 PF=1.92 summaR=+33.6
+  BTCUSD öppnad 24 h före                        n=   5 snittR=+0.83 vinst%= 40 PF=2.72 summaR=+4.2
+  BTCUSD övriga                                  n= 133 snittR=+0.84 vinst%= 50 PF=3.16 summaR=+112.1
+  EURUSD öppnad 24 h före                        n=   2 snittR=-0.11 vinst%= 50 PF=0.80 summaR=-0.2
+  EURUSD övriga                                  n=  61 snittR=+0.10 vinst%= 54 PF=1.32 summaR=+6.1
