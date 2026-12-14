@@ -41,6 +41,9 @@ trend/momentum på EURUSD (förlorade). Kod och resultat i `research/`.
 
 ## Inställningar
 
+Lotstorlek i notisen gäller ett cent-konto på ca 500 kr (5 000 USC), 1 % risk, och "HOPPA ÖVER" om minsta lot
+riskerar mer än 3 %. Ändras i `ACCOUNT_USC` i qe_signals.py när kontot växer.
+
 Secrets: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. Test: Actions → QuantEdge signaler → Run workflow.
 
 Ingen garanti – historik säger inte allt om framtiden. Lägg alltid in stop loss.

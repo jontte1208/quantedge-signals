@@ -33,13 +33,16 @@ ATR_N = 20
 DIP_K, DIP_LOOK, DIP_STOP, TREND_DAYS = 2.5, 10, 2.5, 120
 DAILY_SLEEVES = [("DON", 20, 2.0, "TREND20"), ("DON", 55, 2.0, "TREND55"), ("MOM", TREND_DAYS, 5.0, "MOMENTUM")]
 
+# Cent-konto: 500 kr ≈ 5 000 USC. 1 cent-lot = 1/100 av standardlot. Mål 1 % risk, hoppa över över 3 %.
+ACCOUNT_USC, RISK, MAX_RISK = 5000, 0.01, 0.03
+
 # mt5 = symbol i MT5, pair = Kraken-par för priset, weekend = handlas även lör/sön
 INSTRUMENTS = [
-    {"mt5": "XAUUSD", "name": "Guld", "pair": "PAXGUSD", "dec": 1, "long_only": True, "weekend": False,
+    {"mt5": "XAUUSD", "name": "Guld", "pair": "PAXGUSD", "dec": 1, "long_only": True, "weekend": False, "cent_units": 1,
      "sleeves": ["DIPP", "TREND20", "TREND55", "MOMENTUM"]},
-    {"mt5": "BTCUSD", "name": "Bitcoin", "pair": "XBTUSD", "dec": 0, "long_only": True, "weekend": True,
+    {"mt5": "BTCUSD", "name": "Bitcoin", "pair": "XBTUSD", "dec": 0, "long_only": True, "weekend": True, "cent_units": 0.01,
      "sleeves": ["DIPP", "TREND20", "TREND55", "MOMENTUM"]},
-    {"mt5": "EURUSD", "name": "Euro/Dollar", "pair": "EURUSD", "dec": 5, "long_only": False, "weekend": False,
+    {"mt5": "EURUSD", "name": "Euro/Dollar", "pair": "EURUSD", "dec": 5, "long_only": False, "weekend": False, "cent_units": 1000,
      "sleeves": ["DIPP"], "despike": True},
 ]
 
@@ -237,6 +240,19 @@ def side(inst, d):
     return "KÖP" if d == 1 else "SÄLJ"
 
 
+def lot_text(inst, dist):
+    """Lotstorlek för cent-kontot (enheter per 1,00 cent-lot: guld 1 oz, BTC 0,01, EURUSD 1 000 EUR)."""
+    usc_per_001 = 0.01 * inst["cent_units"] * dist * 100          # risk i USC för 0,01 lot
+    lots = int(ACCOUNT_USC * RISK / usc_per_001) / 100
+    if lots < 0.01:
+        r = usc_per_001 / ACCOUNT_USC
+        if r > MAX_RISK:
+            return f"Lot: HOPPA ÖVER – minsta lot riskerar {num(r * 100, 1)} % av kontot"
+        lots = 0.01
+    risk = lots / 0.01 * usc_per_001
+    return f"Lot (cent-konto): {num(lots, 2)} → risk ≈ {num(risk, 0)} USC ({num(risk / ACCOUNT_USC * 100, 1)} %)"
+
+
 def action_text(inst, a):
     t, d, dec = inst["mt5"], a["dir"], inst["dec"]
     if a["type"] == "entry":
@@ -245,6 +261,7 @@ def action_text(inst, a):
                  f"Pris: {num(a['price'], dec)}",
                  f"Stop loss: {num(a['sl'], dec)}",
                  f"Mål: {num(a['target'], dec)}" if a["target"] else "Mål: inget – vänta på STÄNG-signal",
+                 lot_text(inst, abs(a["price"] - a["sl"])),
                  f"Varför: {TYPE_TEXT[a['sleeve']][d]}"]
         return "\n".join(lines)
     if a["type"] == "exit":
