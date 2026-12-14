@@ -1,0 +1,4 @@
+PORTFÖLJ 2020–2026: affärer/år=44 vinst%=49 PF=2.80 R/år=+26.7 maxDD=66.3R
+Per år (R): 2020:+62 2021:+43 2022:-6 2023:+13 2024:+36 2025:+38 2026:-0
+Risk 0.5%/signal: 500 kr -> 1,134 kr på 7.0 år (CAGR 13%/år), största nedgång 30%
+Risk 1.0%/signal: 500 kr -> 2,077 kr på 7.0 år (CAGR 23%/år), största nedgång 52%

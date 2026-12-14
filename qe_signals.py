@@ -40,7 +40,7 @@ INSTRUMENTS = [
     {"mt5": "BTCUSD", "name": "Bitcoin", "pair": "XBTUSD", "dec": 0, "long_only": True, "weekend": True,
      "sleeves": ["DIPP", "TREND20", "TREND55", "MOMENTUM"]},
     {"mt5": "EURUSD", "name": "Euro/Dollar", "pair": "EURUSD", "dec": 5, "long_only": False, "weekend": False,
-     "sleeves": ["DIPP"]},
+     "sleeves": ["DIPP"], "despike": True},
 ]
 
 TYPE_TEXT = {
@@ -68,6 +68,15 @@ def clean(bars, now, length, weekend=False):
     """Endast stängda candles; lördag/söndag bort för marknader som är stängda då i MT5."""
     return [b for b in bars if b["t"] + length <= now
             and (weekend or datetime.fromtimestamp(b["t"], timezone.utc).weekday() < 5)]
+
+
+def despike(bars, mult=3.0):
+    """Kapar orimliga vekar (tunn marknad på Kraken) till max mult×median-range utanför kroppen."""
+    if len(bars) < 20:
+        return bars
+    rng = sorted(b["h"] - b["l"] for b in bars); med = rng[len(rng) // 2]
+    return [dict(b, h=min(b["h"], max(b["o"], b["c"]) + mult * med), l=max(b["l"], min(b["o"], b["c"]) - mult * med))
+            for b in bars]
 
 
 # ---------------------------------------------------------------- indikatorer
@@ -188,6 +197,8 @@ def check(inst, now, daily_run):
     wk = inst["weekend"]
     d1 = clean(fetch_kraken(inst["pair"], 1440), now, DAY, wk)
     h1 = clean(fetch_kraken(inst["pair"], 60), now, HOUR, wk)
+    if inst.get("despike"):
+        d1, h1 = despike(d1), despike(h1)
     if len(d1) < TREND_DAYS + 30 or len(h1) < 100:
         raise RuntimeError(f"för lite data ({len(d1)} dagar, {len(h1)} timmar)")
     acts, opens = [], []

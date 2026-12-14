@@ -1,13 +1,12 @@
-name: QuantEdge guld/dollar-signaler
+name: QuantEdge signaler
 
 on:
   schedule:
-    - cron: "5 * * * 1-5"   # varje timme mån–fre (dippar mitt på dagen)
-    - cron: "5 0 * * 6"     # lördag 00:05 UTC = fredagens dagsstängning
+    - cron: "5 * * * *"   # varje timme (dippar mitt på dagen; dagssignaler kl 00 UTC)
   workflow_dispatch:
     inputs:
       always:
-        description: "Skicka notis även utan signaler (test)"
+        description: "Skicka översikt även utan signaler (test)"
         type: boolean
         default: true
 
@@ -20,6 +19,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
       - name: Kontrollera signaler och skicka Telegram-notis
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
