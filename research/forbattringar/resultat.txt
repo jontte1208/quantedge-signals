@@ -1,0 +1,96 @@
+##### run1
+BASLINJE (dagens bot)                        PF=2.68 R/år= +27.5 DD= 48.7 R/DD=0.56 Sh=0.93 n/år= 49.3 | halvor Sh 0.93/0.95 R/år +31.2/+24.3
+   GULD TREND20                              PF=1.15 R/år=  +0.4 DD= 11.2 R/DD=0.04 Sh=0.10 n/år=  5.9 | halvor Sh -0.16/0.28 R/år  -0.6/ +1.4
+   GULD TREND55                              PF=3.02 R/år=  +2.9 DD= 10.7 R/DD=0.27 Sh=0.41 n/år=  2.3 | halvor Sh -0.31/0.72 R/år  -1.1/ +6.3
+   GULD MOMENTUM                             PF=5.76 R/år=  +2.0 DD= 11.3 R/DD=0.18 Sh=0.41 n/år=  3.3 | halvor Sh -0.28/0.63 R/år  -0.4/ +4.1
+   GULD DIPP                                 PF=1.54 R/år=  +0.8 DD=  4.2 R/DD=0.18 Sh=0.47 n/år=  5.3 | halvor Sh -0.15/0.81 R/år  -0.2/ +1.6
+   BTCUSD TREND20                            PF=2.77 R/år=  +6.3 DD= 10.7 R/DD=0.58 Sh=0.99 n/år=  7.8 | halvor Sh 1.12/0.85 R/år  +7.7/ +5.0
+   BTCUSD TREND55                            PF=7.69 R/år= +10.5 DD= 20.8 R/DD=0.51 Sh=0.74 n/år=  3.5 | halvor Sh 0.93/0.55 R/år +18.3/ +3.8
+   BTCUSD MOMENTUM                           PF=4.55 R/år=  +2.5 DD= 15.8 R/DD=0.16 Sh=0.40 n/år=  5.8 | halvor Sh 0.54/0.22 R/år  +4.5/ +0.8
+   BTCUSD DIPP                               PF=1.33 R/år=  +0.7 DD=  4.2 R/DD=0.17 Sh=0.33 n/år=  7.6 | halvor Sh 0.21/0.42 R/år  +0.4/ +1.0
+   EURUSD DIPP                               PF=1.64 R/år=  +1.4 DD=  4.0 R/DD=0.35 Sh=0.69 n/år=  7.9 | halvor Sh 1.33/0.19 R/år  +2.6/ +0.4
+##### run2
+BASLINJE                                     PF=2.68 R/år= +27.5 DD= 48.7 R/DD=0.56 Sh=0.93 n/år= 49.3 | halvor Sh 0.93/0.95 R/år +31.2/+24.3
+
+-- Trend: utgång / stop
+  chandelier 3 ATR                           PF=1.79 R/år= +16.6 DD= 30.8 R/DD=0.54 Sh=0.92 n/år= 56.7 | halvor Sh 0.97/0.88 R/år +17.6/+15.6
+  chandelier 4 ATR                           PF=1.96 R/år= +18.1 DD= 31.0 R/DD=0.58 Sh=0.89 n/år= 50.8 | halvor Sh 0.74/1.02 R/år +14.3/+21.4
+  chandelier 5 ATR                           PF=2.45 R/år= +23.3 DD= 44.4 R/DD=0.52 Sh=0.92 n/år= 46.5 | halvor Sh 0.97/0.87 R/år +26.1/+20.9
+  kanal + chandelier 4                       PF=1.99 R/år= +18.6 DD= 30.0 R/DD=0.62 Sh=0.95 n/år= 53.7 | halvor Sh 0.82/1.06 R/år +15.6/+21.2
+  stop 1.5 ATR                               PF=2.67 R/år= +33.4 DD= 65.0 R/DD=0.51 Sh=0.92 n/år= 51.5 | halvor Sh 0.91/0.96 R/år +37.6/+29.8
+  stop 3 ATR                                 PF=2.49 R/år= +20.3 DD= 37.9 R/DD=0.54 Sh=0.90 n/år= 48.6 | halvor Sh 0.91/0.91 R/år +22.9/+18.1
+
+-- Pyramidering (lägg till enhet när trenden går rätt)
+  +1 enhet vid +1 ATR                        PF=2.85 R/år= +45.1 DD= 93.3 R/DD=0.48 Sh=0.91 n/år= 65.9 | halvor Sh 0.88/0.97 R/år +50.6/+40.4
+  +2 enheter var 1 ATR                       PF=3.09 R/år= +62.0 DD=120.4 R/DD=0.51 Sh=0.90 n/år= 79.7 | halvor Sh 0.86/0.97 R/år +69.5/+55.4
+  +1 enhet vid +0.5 ATR                      PF=2.80 R/år= +45.6 DD= 88.3 R/DD=0.52 Sh=0.91 n/år= 67.5 | halvor Sh 0.90/0.95 R/år +52.1/+40.0
+  +3 enheter var 0.5 ATR (Turtle)            PF=3.19 R/år= +82.6 DD=157.0 R/DD=0.53 Sh=0.91 n/år= 96.5 | halvor Sh 0.89/0.97 R/år +94.2/+72.5
+
+-- Blankning (sälj) av guld/BTC i nedtrend
+  trend+momentum båda riktningar             PF=1.90 R/år= +25.4 DD= 49.4 R/DD=0.51 Sh=0.85 n/år= 75.1 | halvor Sh 0.91/0.79 R/år +31.3/+20.2
+  bara guld båda riktningar                  PF=2.23 R/år= +25.4 DD= 52.1 R/DD=0.49 Sh=0.86 n/år= 59.4 | halvor Sh 0.87/0.87 R/år +29.1/+22.1
+
+-- DIPP-varianter
+  djup 2.0 ATR                               PF=2.37 R/år= +25.5 DD= 49.7 R/DD=0.51 Sh=0.85 n/år= 56.5 | halvor Sh 0.91/0.81 R/år +30.6/+21.0
+  djup 3.0 ATR                               PF=2.92 R/år= +27.0 DD= 49.9 R/DD=0.54 Sh=0.93 n/år= 41.3 | halvor Sh 0.91/0.97 R/år +30.4/+24.0
+  topp 5 dagar                               PF=2.96 R/år= +26.4 DD= 49.0 R/DD=0.54 Sh=0.91 n/år= 41.1 | halvor Sh 0.92/0.93 R/år +30.3/+22.9
+  topp 20 dagar                              PF=2.49 R/år= +27.1 DD= 47.1 R/DD=0.58 Sh=0.91 n/år= 52.5 | halvor Sh 0.94/0.89 R/år +31.7/+23.1
+  stop 2.0                                   PF=2.57 R/år= +28.2 DD= 47.2 R/DD=0.60 Sh=0.95 n/år= 50.8 | halvor Sh 0.95/0.96 R/år +32.0/+24.8
+  stop 3.5                                   PF=2.90 R/år= +26.7 DD= 49.0 R/DD=0.54 Sh=0.92 n/år= 47.0 | halvor Sh 0.92/0.94 R/år +30.5/+23.3
+
+-- Momentum-varianter
+  60 dagar                                   PF=2.62 R/år= +28.4 DD= 39.4 R/DD=0.72 Sh=0.98 n/år= 55.4 | halvor Sh 1.04/0.95 R/år +35.6/+22.0
+  90 dagar                                   PF=2.57 R/år= +27.1 DD= 41.7 R/DD=0.65 Sh=0.97 n/år= 50.9 | halvor Sh 0.96/1.01 R/år +30.6/+24.0
+  180 dagar                                  PF=2.53 R/år= +26.0 DD= 45.5 R/DD=0.57 Sh=0.91 n/år= 48.2 | halvor Sh 0.89/0.95 R/år +27.8/+24.4
+  250 dagar                                  PF=2.85 R/år= +30.6 DD= 49.7 R/DD=0.62 Sh=0.92 n/år= 45.6 | halvor Sh 0.96/0.88 R/år +36.0/+26.0
+  stop 3 ATR                                 PF=2.78 R/år= +30.4 DD= 60.6 R/DD=0.50 Sh=0.89 n/år= 49.5 | halvor Sh 0.88/0.92 R/år +33.9/+27.4
+  stop 7 ATR                                 PF=2.63 R/år= +26.2 DD= 43.6 R/DD=0.60 Sh=0.95 n/år= 49.3 | halvor Sh 0.96/0.97 R/år +30.0/+22.9
+
+-- Filter
+  nyhetsfilter ±24 h (alla)                  PF=2.83 R/år= +28.1 DD= 47.2 R/DD=0.60 Sh=0.96 n/år= 47.9 | halvor Sh 0.95/0.99 R/år +31.6/+25.1
+  nyhetsfilter ±6 h (alla)                   PF=2.76 R/år= +28.0 DD= 48.1 R/DD=0.58 Sh=0.95 n/år= 48.8 | halvor Sh 0.95/0.97 R/år +31.7/+24.7
+  DIPP bara 07-20 UTC                        PF=2.74 R/år= +27.1 DD= 48.6 R/DD=0.56 Sh=0.92 n/år= 47.5 | halvor Sh 0.93/0.93 R/år +31.2/+23.5
+  BTC inga nya affärer helg                  PF=2.71 R/år= +27.4 DD= 47.3 R/DD=0.58 Sh=0.94 n/år= 48.6 | halvor Sh 0.95/0.94 R/år +31.5/+23.9
+##### run3
+BASLINJE                                     PF=2.68 R/år= +27.5 DD= 48.7 R/DD=0.56 Sh=0.93 n/år= 49.3 | halvor Sh 0.93/0.95 R/år +31.2/+24.3
+
+-- Fler marknader (samma regler)
+  ETHUSD ensam (trend+mom)                   PF=4.71 R/år= +19.2 DD=100.4 R/DD=0.19 Sh=0.52 n/år= 14.8 | halvor Sh 0.65/0.47 R/år +33.9/ +6.3
+  + ETHUSD (trend+mom)                       PF=3.17 R/år= +46.7 DD=122.6 R/DD=0.38 Sh=0.82 n/år= 64.2 | halvor Sh 0.87/0.91 R/år +65.1/+30.6
+  SOLUSD ensam (trend+mom)                   PF=8.61 R/år= +34.9 DD= 69.2 R/DD=0.50 Sh=0.74 n/år= 12.7 | halvor Sh 0.81/0.77 R/år +50.9/+21.0
+  + SOLUSD (trend+mom)                       PF=3.98 R/år= +62.4 DD= 84.4 R/DD=0.74 Sh=1.05 n/år= 62.0 | halvor Sh 1.11/1.06 R/år +82.1/+45.2
+  XRPUSD ensam (trend+mom)                   PF=3.27 R/år= +16.5 DD= 46.3 R/DD=0.36 Sh=0.51 n/år= 20.6 | halvor Sh 0.43/0.57 R/år +11.2/+21.1
+  + XRPUSD (trend+mom)                       PF=2.86 R/år= +44.0 DD= 73.1 R/DD=0.60 Sh=0.92 n/år= 69.9 | halvor Sh 0.88/0.94 R/år +42.4/+45.4
+  LTCUSD ensam (trend+mom)                   PF=0.83 R/år=  -1.6 DD= 91.4 R/DD=-0.02 Sh=-0.07 n/år= 19.0 | halvor Sh 0.21/-0.61 R/år  +6.1/ -8.4
+  + LTCUSD (trend+mom)                       PF=1.99 R/år= +25.9 DD= 83.4 R/DD=0.31 Sh=0.59 n/år= 68.3 | halvor Sh 0.68/0.50 R/år +37.3/+15.9
+
+-- Riskfördelning
+  utan guld TREND20                          PF=3.02 R/år= +27.1 DD= 44.3 R/DD=0.61 Sh=0.98 n/år= 49.3 | halvor Sh 0.98/1.01 R/år +31.8/+22.9
+  utan alla DIPP                             PF=3.32 R/år= +24.6 DD= 51.9 R/DD=0.47 Sh=0.87 n/år= 49.3 | halvor Sh 0.87/0.89 R/år +28.4/+21.3
+  DIPP dubbel vikt                           PF=2.38 R/år= +30.4 DD= 45.9 R/DD=0.66 Sh=0.98 n/år= 49.3 | halvor Sh 0.99/0.99 R/år +34.0/+27.2
+  BTC halv vikt                              PF=2.41 R/år= +17.5 DD= 29.9 R/DD=0.58 Sh=0.86 n/år= 49.3 | halvor Sh 0.85/0.88 R/år +15.7/+19.0
+  guld dubbel vikt                           PF=2.49 R/år= +33.6 DD= 60.1 R/DD=0.56 Sh=0.84 n/år= 49.3 | halvor Sh 0.78/0.88 R/år +28.9/+37.6
+
+-- Volatilitetsstyrd risk (mindre risk när portföljen svänger mycket)
+  voltarget 30 dagar                         PF=2.68 R/år= +30.9 DD= 33.4 R/DD=0.93 Sh=1.31 n/år= 49.3 | halvor Sh 1.29/1.33 R/år +31.3/+30.6
+  voltarget 60 dagar                         PF=2.68 R/år= +31.1 DD= 31.7 R/DD=0.98 Sh=1.29 n/år= 49.3 | halvor Sh 1.27/1.32 R/år +32.6/+29.7
+  voltarget 120 dagar                        PF=2.68 R/år= +30.8 DD= 31.5 R/DD=0.98 Sh=1.28 n/år= 49.3 | halvor Sh 1.21/1.36 R/år +31.4/+30.3
+##### run4
+BASLINJE                                     PF=2.68 R/år= +27.5 DD= 48.7 R/DD=0.56 Sh=0.93 n/år= 49.3 | halvor Sh 0.93/0.95 R/år +31.2/+24.3
+  voltarget vid ENTRY 30 d                   PF=3.09 R/år= +44.1 DD= 89.9 R/DD=0.49 Sh=0.93 n/år= 49.3 | halvor Sh 0.96/1.01 R/år +58.2/+31.8
+  voltarget vid ENTRY 60 d                   PF=2.81 R/år= +36.6 DD= 69.6 R/DD=0.53 Sh=0.94 n/år= 49.3 | halvor Sh 0.93/1.01 R/år +43.1/+30.9
+  voltarget vid ENTRY 120 d                  PF=2.88 R/år= +34.4 DD= 63.2 R/DD=0.54 Sh=0.95 n/år= 49.3 | halvor Sh 0.89/1.03 R/år +36.8/+32.2
+  lot ~ 1/sqrt(1+öppna affärer)              PF=2.63 R/år= +20.8 DD= 36.2 R/DD=0.58 Sh=0.96 n/år= 49.3 | halvor Sh 0.95/1.00 R/år +23.1/+18.8
+
+-- kombination
+  utan guld T20 + DIPP x2 + nyhetsfilter     PF=2.62 R/år= +30.1 DD= 41.2 R/DD=0.73 Sh=1.04 n/år= 47.9 | halvor Sh 1.05/1.05 R/år +35.0/+25.8
+   + voltarget vid entry 60 d                PF=2.83 R/år= +41.1 DD= 55.0 R/DD=0.75 Sh=1.07 n/år= 47.9 | halvor Sh 1.11/1.07 R/år +51.5/+32.1
+##### run5
+Med 45 €: bara BTC trend/dipp + EURUSD       PF=3.00 R/år= +18.9 DD= 24.4 R/DD=0.78 Sh=0.98 n/år= 26.8 | halvor Sh 1.17/0.80 R/år +29.0/+10.1
+Dagens bot, alla signaler                    PF=2.68 R/år= +27.5 DD= 48.7 R/DD=0.56 Sh=0.93 n/år= 49.3 | halvor Sh 0.93/0.95 R/år +31.2/+24.3
+Förbättrad (alla signaler)                   PF=2.62 R/år= +30.1 DD= 41.2 R/DD=0.73 Sh=1.04 n/år= 47.9 | halvor Sh 1.05/1.05 R/år +35.0/+25.8
+
+45 € (lot-gränser, BTC ~1,5 % risk):            +26.4 %/år, största nedgång 32.7 %
+alla signaler 0.50 % risk:  dagens +13.5 %/år (ned 22.1 %) | förbättrad +15.0 %/år (ned 19.0 %)
+alla signaler 0.75 % risk:  dagens +19.9 %/år (ned 31.5 %) | förbättrad +22.4 %/år (ned 27.3 %)
+alla signaler 1.00 % risk:  dagens +26.0 %/år (ned 40.0 %) | förbättrad +29.5 %/år (ned 34.9 %)
