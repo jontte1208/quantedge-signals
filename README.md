@@ -1,6 +1,6 @@
 # QuantEdge – köp-/säljnotiser med diagram via Telegram
 
-Skickar endast notiser – lägger inga ordrar. Körs i GitHub Actions **varje timme** och skickar
+Skickar endast notiser – lägger inga ordrar. Körs i GitHub Actions **var 30:e minut, dygnet runt** och skickar
 en rak signal + ett diagram till Telegram när något händer. Symbolerna är MT5-symboler.
 Inga inställningar behövs utöver Telegram.
 
@@ -12,10 +12,12 @@ Inga inställningar behövs utöver Telegram.
 | **BTCUSD** (bitcoin) | DIPP, TREND20, TREND55, MOMENTUM | endast köp |
 | **EURUSD** | DIPP | köp och sälj |
 
-- **DIPP** (varje timme): trenden upp (pris > för 120 dagar sedan) och priset har fallit 2,5×ATR
+- **DIPP** (när varje timme stänger): trenden upp (pris > för 120 dagar sedan) och priset har fallit 2,5×ATR
   under högsta dagsstängning senaste 10 dagar → köp. Mål = 10-dagarstoppen. Stop 2,5×ATR.
   EURUSD även omvänt: i nedtrend sälj när priset stigit lika mycket.
-- **TREND20 / TREND55** (dagsstängning 00 UTC): ny 20/55-dagars topp → köp. Stäng vid 10/27-dagars botten. Stop 2×ATR.
+- **TREND20 / TREND55** (DIREKT, 5-minuterscandles): köp i samma stund som priset passerar 20/55-dagars
+  toppen; stäng direkt när priset går under 10/27-dagars botten. Stop 2×ATR. (Test: lika mycket vinst som
+  vid dagsstängning men ca 25 % mindre största nedgång.) Diagrammet visar nivån "Trendköp över".
 - **MOMENTUM** (dagsstängning): med i 120-dagarstrenden. Stop 5×ATR.
 
 ## Notiser

@@ -2,7 +2,7 @@ name: QuantEdge signaler
 
 on:
   schedule:
-    - cron: "5 * * * *"   # varje timme (dippar mitt på dagen; dagssignaler kl 00 UTC)
+    - cron: "2,32 * * * *"   # var 30:e minut (privat repo: ryms i gratisminuterna)
   workflow_dispatch:
     inputs:
       always:
@@ -25,4 +25,5 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          QE_CHECK_MIN: "30"
         run: python qe_signals.py ${{ github.event.inputs.always == 'true' && '--always' || '' }}

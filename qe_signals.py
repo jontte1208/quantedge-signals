@@ -31,6 +31,7 @@ from datetime import datetime, timezone
 DAY, HOUR = 86400, 3600
 ATR_N = 20
 DIP_K, DIP_LOOK, DIP_STOP, TREND_DAYS = 2.5, 10, 2.5, 120
+CHECK_MIN = int(os.environ.get("QE_CHECK_MIN") or 30)  # körs var 30:e minut (sätts i workflow)
 DAILY_SLEEVES = [("DON", 20, 2.0, "TREND20"), ("DON", 55, 2.0, "TREND55"), ("MOM", TREND_DAYS, 5.0, "MOMENTUM")]
 
 # Cent-konto i euro: 500 kr ≈ 45 € (= 4 500 eurocent). 1 cent-lot = 1/100 av standardlot.
@@ -198,36 +199,120 @@ def sleeve_actions(inst, bars, atr, sig, k, sleeve, target=None):
     return acts, opened
 
 
-def check(inst, now, daily_run):
+def trend_levels(d1, p):
+    """Utbrottsnivåer per stängd dag j (gäller under dag j+1)."""
+    atr = wilder_atr(d1); xn = max(p // 2, 5); out = []
+    for j in range(len(d1)):
+        if atr[j] is None or j < p:
+            out.append(None); continue
+        out.append({"atr": atr[j], "hi": max(b["h"] for b in d1[j - p + 1:j + 1]),
+                    "lo": min(b["l"] for b in d1[j - p + 1:j + 1]),
+                    "xlo": min(b["l"] for b in d1[j - xn + 1:j + 1]), "xhi": max(b["h"] for b in d1[j - xn + 1:j + 1])})
+    return out
+
+
+def touch_step(st, b, x, k, long_only):
+    """Ett steg i direktmodellen: affär i samma stund som priset rör nivån.
+    st = {"d","ep","stop"}; returnerar händelser [(typ, d, pris, ep, stop)]. Samma logik som research/touch.py."""
+    ev = []
+    if x is None:
+        return ev
+    d = st["d"]
+    if d == 1 and b["l"] <= st["stop"]:
+        ev.append(("stop", 1, min(b["o"], st["stop"]), st["ep"], st["stop"])); st["d"] = 0
+    elif d == -1 and b["h"] >= st["stop"]:
+        ev.append(("stop", -1, max(b["o"], st["stop"]), st["ep"], st["stop"])); st["d"] = 0
+    elif d == 1 and b["l"] <= x["xlo"]:
+        ev.append(("exit", 1, min(b["o"], x["xlo"]), st["ep"], st["stop"])); st["d"] = 0
+    elif d == -1 and b["h"] >= x["xhi"]:
+        ev.append(("exit", -1, max(b["o"], x["xhi"]), st["ep"], st["stop"])); st["d"] = 0
+    if st["d"] == 0 and not ev:
+        nd = 1 if b["h"] >= x["hi"] else (-1 if b["l"] <= x["lo"] and not long_only else 0)
+        if nd:
+            fill = max(b["o"], x["hi"]) if nd == 1 else min(b["o"], x["lo"])
+            st.update(d=nd, ep=fill, stop=fill - nd * k * x["atr"])
+            ev.append(("entry", nd, fill, fill, st["stop"]))
+            if (nd == 1 and b["l"] <= st["stop"]) or (nd == -1 and b["h"] >= st["stop"]):  # försiktigt
+                ev.append(("stop", nd, st["stop"], fill, st["stop"])); st["d"] = 0
+    return ev
+
+
+def trend_touch(inst, d1, intraday, p, k, name, w0, w1, bar_len, h1=()):
+    """Direkta trendsignaler: läget byggs upp från dagshistoriken (timdata där den finns),
+    sedan gås dagens intradagscandles igenom. Händelser i candles som stängt inom (w0, w1] rapporteras."""
+    lv = trend_levels(d1, p); st = {"d": 0, "ep": 0.0, "stop": 0.0}
+    today0 = d1[-1]["t"] + DAY
+    hstart = h1[0]["t"] - h1[0]["t"] % DAY + DAY if h1 else today0   # första hela dagen med timdata
+    j = 1
+    while j < len(d1) and d1[j]["t"] < hstart:
+        touch_step(st, d1[j], lv[j - 1], k, inst["long_only"]); j += 1
+    day_idx = {b["t"]: i for i, b in enumerate(d1)}
+    for b in h1:
+        if hstart <= b["t"] < today0:
+            i = day_idx.get(b["t"] - b["t"] % DAY)
+            if i:
+                touch_step(st, b, lv[i - 1], k, inst["long_only"])
+    today = [b for b in intraday if b["t"] >= today0]
+    acts = []
+    for b in today:
+        for (typ, d, px, ep, stop) in touch_step(st, b, lv[-1], k, inst["long_only"]):
+            if not (w0 < b["t"] + bar_len <= w1):
+                continue
+            if typ == "entry":
+                acts.append({"type": "entry", "dir": d, "sleeve": name, "price": px, "sl": stop, "target": None})
+            elif typ == "exit":
+                acts.append({"type": "exit", "dir": d, "sleeve": name, "price": px,
+                             "pct": (px - ep) / ep * d * 100, "why": "trenden har vänt"})
+            else:
+                acts.append({"type": "stop", "dir": d, "sleeve": name, "price": px, "pct": (px - ep) / ep * d * 100})
+    last = (today[-1] if today else d1[-1])["c"]
+    opened = {"dir": st["d"], "sleeve": name, "entry": st["ep"], "sl": st["stop"],
+              "pct": (last - st["ep"]) / st["ep"] * st["d"] * 100} if st["d"] else None
+    return acts, opened, lv[-1]
+
+
+def check(inst, now, w0, w1):
+    """Alla signaler vars candle stängt inom tidsfönstret (w0, w1]."""
     wk = inst["weekend"]
     d1 = clean(fetch_kraken(inst["pair"], 1440), now, DAY, wk)
     h1 = clean(fetch_kraken(inst["pair"], 60), now, HOUR, wk)
+    m5 = clean(fetch_kraken(inst["pair"], 5), now, 300, wk) if any(s.startswith("TREND") for s in inst["sleeves"]) else []
     if inst.get("despike"):
-        d1, h1 = despike(d1), despike(h1)
+        d1, h1, m5 = despike(d1), despike(h1), despike(m5)
     if len(d1) < TREND_DAYS + 30 or len(h1) < 100:
         raise RuntimeError(f"för lite data ({len(d1)} dagar, {len(h1)} timmar)")
-    acts, opens = [], []
-    fresh_h = now - (h1[-1]["t"] + HOUR) < 2 * HOUR
-    fresh_d = now - (d1[-1]["t"] + DAY) < 6 * HOUR
+    acts, opens, levels = [], [], {}
+    in_win = lambda t, length: w0 < t + length <= w1
 
-    ctx = dip_context(h1, d1)
-    hatr = [x["atr"] if x else None for x in ctx]
-    tgt = lambda i, d: ctx[i]["top"] if d == 1 else ctx[i]["bot"]
-    if "DIPP" in inst["sleeves"]:
-        a, o = sleeve_actions(inst, h1, hatr, dip_signals(h1, ctx), DIP_STOP, "DIPP", tgt)
-        acts += a if fresh_h else []
+    if "DIPP" in inst["sleeves"]:      # bekräftad dipp: kollas när varje timme stänger
+        ctx = dip_context(h1, d1)
+        hatr = [x["atr"] if x else None for x in ctx]
+        tgt = lambda i, d: ctx[i]["top"] if d == 1 else ctx[i]["bot"]
+        sig = dip_signals(h1, ctx)
+        for kk in range(len(h1)):
+            if in_win(h1[kk]["t"], HOUR):
+                a, _ = sleeve_actions(inst, h1[:kk + 1], hatr[:kk + 1], tuple(x[:kk + 1] for x in sig), DIP_STOP, "DIPP", tgt)
+                acts += a
+        _, o = sleeve_actions(inst, h1, hatr, sig, DIP_STOP, "DIPP", tgt)
         opens += [o] if o else []
 
     datr = wilder_atr(d1)
     for kind, p, k, name in DAILY_SLEEVES:
         if name not in inst["sleeves"]:
             continue
-        a, o = sleeve_actions(inst, d1, datr, daily_signals(d1, kind, p), k, name)
-        acts += a if (daily_run and fresh_d) else []
+        if kind == "DON":              # trend: direkt när priset rör nivån
+            a, o, lv = trend_touch(inst, d1, m5, p, k, name, w0, w1, 300, h1)
+            acts += a; levels[name] = lv
+        else:                          # momentum: vid dagsstängning
+            sig = daily_signals(d1, kind, p)
+            if in_win(d1[-1]["t"], DAY):
+                a, _ = sleeve_actions(inst, d1, datr, sig, k, name); acts += a
+            _, o = sleeve_actions(inst, d1, datr, sig, k, name)
         opens += [o] if o else []
+    price = (m5[-1] if m5 and m5[-1]["t"] > h1[-1]["t"] else h1[-1])["c"]
     if inst["mt5"] == "EURUSD":
-        EURUSD_RATE["v"] = h1[-1]["c"]
-    return {"d1": d1, "price": h1[-1]["c"], "ctx": day_context(d1)[-1], "actions": acts, "open": opens}
+        EURUSD_RATE["v"] = price
+    return {"d1": d1, "price": price, "ctx": day_context(d1)[-1], "levels": levels, "actions": acts, "open": opens}
 
 
 # ---------------------------------------------------------------- text
@@ -285,7 +370,7 @@ def trend_text(ctx):
 
 
 # ---------------------------------------------------------------- diagram
-def chart_png(inst, d1, ctx, acts=(), days=120, ax=None):
+def chart_png(inst, d1, ctx, acts=(), days=120, ax=None, levels=None):
     """Dagscandles med grön/röd bakgrund för trend, dipp-nivå och nya signalers SL/mål."""
     import matplotlib
     matplotlib.use("Agg")
@@ -318,6 +403,9 @@ def chart_png(inst, d1, ctx, acts=(), days=120, ax=None):
             hline(ctx["dip"], "#4fc3f7", "Dippköp under")
         elif not inst["long_only"]:
             hline(ctx["rally"], "#ffb74d", "Sälj över")
+    lv20 = (levels or {}).get("TREND20")
+    if lv20 and not has_entry:
+        hline(lv20["hi"], "#ce93d8", "Trendköp över", ":")
     for a in acts:
         if a["type"] == "entry":
             hline(a["sl"], "#ef5350", "Stop loss", "--")
@@ -355,7 +443,7 @@ def overview_png(items):
     for k, ax in enumerate(axs.flat):
         if k < len(items):
             inst, res = items[k]
-            chart_png(inst, res["d1"], res["ctx"], (), days=90, ax=ax)
+            chart_png(inst, res["d1"], res["ctx"], (), days=90, ax=ax, levels=res.get("levels"))
         else:
             ax.axis("off")
     fig.tight_layout()
@@ -425,16 +513,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--always", action="store_true", help="skicka översikt även utan signaler (test)")
     a = ap.parse_args()
-    now_dt = datetime.now(timezone.utc); now = now_dt.timestamp()
-    daily_run = now_dt.hour == 0                          # dagsstängning 00 UTC
-    weekly = now_dt.weekday() == 4 and now_dt.hour == 20  # fredag kväll = veckoöversikt
+    now = datetime.now(timezone.utc).timestamp()
+    step = CHECK_MIN * 60
+    w1 = now // step * step; w0 = w1 - step          # fönstret sedan förra körningen
+    w1_dt = datetime.fromtimestamp(w1, timezone.utc)
+    weekly = w1_dt.weekday() == 4 and w1_dt.hour == 20 and w1_dt.minute == 0  # fredag 20 UTC
 
     results, errors, ok = [], [], True
     for inst in INSTRUMENTS:
         res = None
         for attempt in range(2):  # ett nytt försök vid nätverksfel
             try:
-                res = check(inst, now, daily_run); break
+                res = check(inst, now, w0, w1); break
             except Exception as e:
                 res = {"error": f"{type(e).__name__}: {e}"}
                 time.sleep(2)
@@ -451,7 +541,7 @@ def main():
         if not res["actions"]:
             continue
         text = "\n\n".join(action_text(inst, x) for x in res["actions"])
-        png = safe_png(chart_png, inst, res["d1"], res["ctx"], res["actions"])
+        png = safe_png(chart_png, inst, res["d1"], res["ctx"], res["actions"], 120, None, res.get("levels"))
         ok &= send(text, png, f"signal_{inst['mt5']}.png"); sent_any = True
 
     if errors and len(errors) == len(INSTRUMENTS):
