@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+research/raw/
+research/rawd/
+research/kr_state.json

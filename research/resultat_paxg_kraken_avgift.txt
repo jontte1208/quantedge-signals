@@ -1,0 +1,60 @@
+
+===== PAXGUSD: 15456 H4-bars, 2232 D1-bars, kostnad 0.0 =====
+--- Nuvarande system (H4) ---
+DON20                                      IS  n= 191 ( 60.2/år) win=  21% avgR=-0.60 PF=0.35 R/år= -36.4 maxDD=119.8R Sharpe=-2.30 MAR=-0.30
+                                           OOS n= 264 ( 66.8/år) win=  25% avgR=-0.45 PF=0.50 R/år= -30.0 maxDD=118.7R Sharpe=-1.36 MAR=-0.25
+DON55                                      IS  n=  73 ( 23.0/år) win=  15% avgR=-0.54 PF=0.49 R/år= -12.5 maxDD= 53.9R Sharpe=-0.76 MAR=-0.23
+                                           OOS n= 113 ( 28.6/år) win=  22% avgR=-0.14 PF=0.88 R/år=  -3.9 maxDD= 63.8R Sharpe=-0.16 MAR=-0.06
+DON100                                     IS  n=  49 ( 15.4/år) win=  14% avgR=-0.69 PF=0.44 R/år= -10.6 maxDD= 49.3R Sharpe=-0.69 MAR=-0.21
+                                           OOS n=  76 ( 19.2/år) win=  20% avgR=-0.33 PF=0.73 R/år=  -6.3 maxDD= 61.6R Sharpe=-0.27 MAR=-0.10
+EMA20/100                                  IS  n= 100 ( 31.5/år) win=  11% avgR=-0.63 PF=0.39 R/år= -20.9 maxDD= 87.0R Sharpe=-1.06 MAR=-0.24
+                                           OOS n= 107 ( 27.1/år) win=  18% avgR=-0.12 PF=0.89 R/år=  -5.4 maxDD= 68.6R Sharpe=-0.23 MAR=-0.08
+KOMBO (nuvarande)                          IS  n= 413 (130.2/år) win=  17% avgR=-0.15 PF=0.40 R/år= -20.1 maxDD= 70.3R Sharpe=-1.43 MAR=-0.29
+                                           OOS n= 560 (141.7/år) win=  22% avgR=-0.08 PF=0.70 R/år= -11.4 maxDD= 70.0R Sharpe=-0.55 MAR=-0.16
+--- Varianter av kombon ---
+KOMBO stop 1.5xATR                         IS  n= 437 (137.7/år) win=  14% avgR=-0.21 PF=0.34 R/år= -28.4 maxDD= 97.6R Sharpe=-1.86 MAR=-0.29
+                                           OOS n= 589 (149.1/år) win=  20% avgR=-0.11 PF=0.63 R/år= -17.0 maxDD= 87.9R Sharpe=-0.70 MAR=-0.19
+KOMBO stop 3.0xATR                         IS  n= 393 (123.9/år) win=  19% avgR=-0.11 PF=0.40 R/år= -14.4 maxDD= 50.5R Sharpe=-1.46 MAR=-0.28
+                                           OOS n= 527 (133.4/år) win=  26% avgR=-0.05 PF=0.71 R/år=  -7.6 maxDD= 44.8R Sharpe=-0.54 MAR=-0.17
+KOMBO + trailing stop 3.0xATR              IS  n= 456 (143.7/år) win=  19% avgR=-0.16 PF=0.28 R/år= -23.2 maxDD= 76.2R Sharpe=-2.55 MAR=-0.30
+                                           OOS n= 639 (161.7/år) win=  26% avgR=-0.10 PF=0.53 R/år= -15.8 maxDD= 65.8R Sharpe=-1.34 MAR=-0.24
+KOMBO + trailing stop 4.0xATR              IS  n= 446 (140.6/år) win=  19% avgR=-0.18 PF=0.26 R/år= -25.1 maxDD= 85.2R Sharpe=-2.40 MAR=-0.29
+                                           OOS n= 608 (153.9/år) win=  24% avgR=-0.09 PF=0.63 R/år= -13.3 maxDD= 71.5R Sharpe=-0.92 MAR=-0.19
+KOMBO + D1 SMA200-filter (PTJ)             IS  n= 197 ( 62.1/år) win=  14% avgR=-0.19 PF=0.33 R/år= -11.7 maxDD= 47.8R Sharpe=-1.54 MAR=-0.25
+                                           OOS n= 320 ( 81.0/år) win=  26% avgR=-0.03 PF=0.88 R/år=  -2.5 maxDD= 37.3R Sharpe=-0.13 MAR=-0.07
+KOMBO + SMA200 + trail 4ATR                IS  n= 214 ( 67.4/år) win=  16% avgR=-0.23 PF=0.15 R/år= -15.2 maxDD= 50.7R Sharpe=-2.32 MAR=-0.30
+                                           OOS n= 359 ( 90.9/år) win=  28% avgR=-0.04 PF=0.81 R/år=  -3.8 maxDD= 37.8R Sharpe=-0.31 MAR=-0.10
+KOMBO endast long                          IS  n= 194 ( 61.1/år) win=  20% avgR=-0.11 PF=0.56 R/år=  -6.8 maxDD= 34.2R Sharpe=-0.57 MAR=-0.20
+                                           OOS n= 305 ( 77.2/år) win=  27% avgR=-0.01 PF=0.95 R/år=  -1.4 maxDD= 34.6R Sharpe=-0.08 MAR=-0.04
+--- Andra kända metoder ---
+Holy Grail H4 (Raschke) tp 2R              IS  n= 166 ( 52.3/år) win=  30% avgR=-0.50 PF=0.47 R/år= -26.2 maxDD= 85.1R Sharpe=-2.03 MAR=-0.31
+                                           OOS n= 161 ( 40.8/år) win=  36% avgR=-0.49 PF=0.50 R/år= -20.1 maxDD= 84.0R Sharpe=-1.66 MAR=-0.24
+Holy Grail H4 trail 3ATR                   IS  n= 130 ( 41.0/år) win=  18% avgR=-0.68 PF=0.34 R/år= -28.0 maxDD=104.4R Sharpe=-1.68 MAR=-0.27
+                                           OOS n= 142 ( 35.9/år) win=  22% avgR=-0.43 PF=0.57 R/år= -15.5 maxDD= 70.9R Sharpe=-0.95 MAR=-0.22
+RSI(2) D1 (Connors) stop 3ATR              IS  n=  29 (  9.1/år) win=  38% avgR=-0.15 PF=0.18 R/år=  -1.4 maxDD=  5.0R Sharpe=-1.14 MAR=-0.28
+                                           OOS n=  52 ( 13.2/år) win=  44% avgR=-0.11 PF=0.49 R/år=  -1.4 maxDD=  6.5R Sharpe=-0.78 MAR=-0.22
+Bollinger-rekyl H4 stop 2ATR               IS  n= 401 (126.4/år) win=  33% avgR=-0.52 PF=0.21 R/år= -66.3 maxDD=213.1R Sharpe=-4.68 MAR=-0.31
+                                           OOS n= 576 (145.8/år) win=  35% avgR=-0.59 PF=0.25 R/år= -86.3 maxDD=346.3R Sharpe=-4.74 MAR=-0.25
+TSMOM D1 60d (AQR) size 5ATR               IS  n=  51 ( 16.1/år) win=  29% avgR=-0.03 PF=0.73 R/år=  -0.5 maxDD=  5.7R Sharpe=-0.22 MAR=-0.09
+                                           OOS n=  69 ( 17.5/år) win=  25% avgR=+0.07 PF=1.41 R/år=  +1.1 maxDD=  4.3R Sharpe=+0.29 MAR=+0.24
+TSMOM D1 120d (AQR) size 5ATR              IS  n=  37 ( 11.7/år) win=  16% avgR=-0.10 PF=0.47 R/år=  -1.5 maxDD=  7.0R Sharpe=-0.70 MAR=-0.21
+                                           OOS n=  12 (  3.0/år) win=  33% avgR=+2.35 PF=15.59 R/år=  +7.0 maxDD= 11.6R Sharpe=+0.84 MAR=+0.60
+TSMOM D1 250d (AQR) size 5ATR              IS  n=  36 ( 11.3/år) win=  17% avgR=-0.21 PF=0.21 R/år=  -2.1 maxDD=  6.9R Sharpe=-1.14 MAR=-0.30
+                                           OOS n=  18 (  4.6/år) win=  22% avgR=+0.85 PF=3.85 R/år=  +3.9 maxDD= 15.0R Sharpe=+0.52 MAR=+0.26
+Turtle D1 DON20+DON55                      IS  n=  35 ( 11.0/år) win=  31% avgR=-0.17 PF=0.50 R/år=  -2.1 maxDD= 12.3R Sharpe=-0.46 MAR=-0.17
+                                           OOS n=  51 ( 12.9/år) win=  41% avgR=+0.30 PF=1.93 R/år=  +3.4 maxDD= 11.1R Sharpe=+0.40 MAR=+0.30
+--- Långsiktigt (D1) ---
+Köp och behåll (jämförelse)                IS  n=   1 (  0.3/år) win= 100% avgR=+0.33 PF=99.00 R/år=  +0.0 maxDD=  0.1R Sharpe=+0.29 MAR=+0.23
+                                           OOS n=   1 (  0.3/år) win= 100% avgR=+0.33 PF=99.00 R/år=  +0.1 maxDD=  0.3R Sharpe=+0.52 MAR=+0.24
+Faber: lång över SMA200 D1                 IS  n=  24 (  7.6/år) win=  12% avgR=-0.01 PF=0.32 R/år=  -0.1 maxDD=  0.6R Sharpe=-0.66 MAR=-0.18
+                                           OOS n=   9 (  2.3/år) win=  33% avgR=+0.25 PF=17.19 R/år=  +0.6 maxDD=  1.0R Sharpe=+0.78 MAR=+0.55
+Lång över SMA100 D1                        IS  n=  28 (  8.8/år) win=  14% avgR=-0.01 PF=0.38 R/år=  -0.1 maxDD=  0.5R Sharpe=-0.46 MAR=-0.19
+                                           OOS n=  24 (  6.1/år) win=  25% avgR=+0.05 PF=4.34 R/år=  +0.3 maxDD=  0.5R Sharpe=+0.71 MAR=+0.55
+Lång/kort SMA200 D1                        IS  n=  47 ( 14.8/år) win=   9% avgR=-0.01 PF=0.18 R/år=  -0.2 maxDD=  1.0R Sharpe=-1.12 MAR=-0.22
+                                           OOS n=  18 (  4.6/år) win=  22% avgR=+0.12 PF=7.63 R/år=  +0.6 maxDD=  1.0R Sharpe=+0.76 MAR=+0.55
+Turtle D1 endast long                      IS  n=  18 (  5.7/år) win=  39% avgR=-0.04 PF=0.88 R/år=  -0.4 maxDD=  7.9R Sharpe=-0.10 MAR=-0.05
+                                           OOS n=  29 (  7.3/år) win=  48% avgR=+0.68 PF=3.57 R/år=  +4.5 maxDD=  8.5R Sharpe=+0.56 MAR=+0.53
+Turtle D1 + SMA200-filter                  IS  n=  33 ( 10.4/år) win=  27% avgR=-0.24 PF=0.34 R/år=  -2.7 maxDD= 12.7R Sharpe=-0.60 MAR=-0.21
+                                           OOS n=  37 (  9.4/år) win=  46% avgR=+0.49 PF=2.73 R/år=  +4.6 maxDD=  8.5R Sharpe=+0.56 MAR=+0.54
+Turtle D1 DON55 trail 3ATR                 IS  n=  12 (  3.8/år) win=  25% avgR=-0.23 PF=0.63 R/år=  -1.2 maxDD=  8.6R Sharpe=-0.33 MAR=-0.13
+                                           OOS n=  24 (  6.1/år) win=  42% avgR=-0.02 PF=0.96 R/år=  -0.5 maxDD=  8.0R Sharpe=-0.09 MAR=-0.06
