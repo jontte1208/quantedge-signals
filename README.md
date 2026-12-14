@@ -9,13 +9,13 @@ Inga inställningar behövs utöver Telegram.
 | MT5-symbol | Signaler | Riktning |
 |---|---|---|
 | **XAUUSD** (guld) | DIPP, TREND55, MOMENTUM | endast köp |
-| **BTCUSD** (bitcoin) | DIPP, TREND20, TREND55, MOMENTUM | endast köp |
+| **BTCUSD** (bitcoin) | DIPP, TREND10, TREND20, TREND55, MOMENTUM | endast köp |
 | **EURUSD** | DIPP | köp och sälj |
 
 - **DIPP** (när varje timme stänger): trenden upp (pris > för 120 dagar sedan) och priset har fallit 2,5×ATR
   under högsta dagsstängning senaste 10 dagar → köp. Mål = 10-dagarstoppen. Stop 2,5×ATR.
   EURUSD även omvänt: i nedtrend sälj när priset stigit lika mycket.
-- **TREND20 / TREND55** (DIREKT, 5-minuterscandles): köp i samma stund som priset passerar 20/55-dagars
+- **TREND10 / TREND20 / TREND55** (DIREKT, 5-minuterscandles): köp i samma stund som priset passerar 10/20/55-dagars
   toppen; stäng direkt när priset går under 10/27-dagars botten. Stop 2×ATR. (Test: lika mycket vinst som
   vid dagsstängning men ca 25 % mindre största nedgång.) Diagrammet visar nivån "Trendköp över".
 - **MOMENTUM** (dagsstängning): med i 120-dagarstrenden. Stop 5×ATR.

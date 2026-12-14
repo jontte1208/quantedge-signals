@@ -32,7 +32,7 @@ DAY, HOUR = 86400, 3600
 ATR_N = 20
 DIP_K, DIP_LOOK, DIP_STOP, TREND_DAYS = 2.5, 10, 2.5, 120
 CHECK_MIN = int(os.environ.get("QE_CHECK_MIN") or 30)  # körs var 30:e minut (sätts i workflow)
-DAILY_SLEEVES = [("DON", 20, 2.0, "TREND20"), ("DON", 55, 2.0, "TREND55"), ("MOM", TREND_DAYS, 5.0, "MOMENTUM")]
+DAILY_SLEEVES = [("DON", 10, 2.0, "TREND10"), ("DON", 20, 2.0, "TREND20"), ("DON", 55, 2.0, "TREND55"), ("MOM", TREND_DAYS, 5.0, "MOMENTUM")]
 
 # Cent-konto i euro: 500 kr ≈ 45 € (= 4 500 eurocent). 1 cent-lot = 1/100 av standardlot.
 # Mål 1 % risk per signal, "hoppa över" om minsta lot riskerar mer än 3 %.
@@ -47,13 +47,14 @@ INSTRUMENTS = [
     {"mt5": "XAUUSD", "name": "Guld", "pair": "PAXGUSD", "dec": 1, "long_only": True, "weekend": False, "cent_units": 1,
      "sleeves": ["DIPP", "TREND55", "MOMENTUM"]},   # TREND20 borttagen för guld (svag i test 2020–26)
     {"mt5": "BTCUSD", "name": "Bitcoin", "pair": "XBTUSD", "dec": 0, "long_only": True, "weekend": True, "cent_units": 0.01,
-     "sleeves": ["DIPP", "TREND20", "TREND55", "MOMENTUM"]},
+     "sleeves": ["DIPP", "TREND10", "TREND20", "TREND55", "MOMENTUM"]},   # TREND10 tillagd (fler affärer, test 2020–26)
     {"mt5": "EURUSD", "name": "Euro/Dollar", "pair": "EURUSD", "dec": 5, "long_only": False, "weekend": False, "cent_units": 1000,
      "sleeves": ["DIPP"], "despike": True},
 ]
 
 TYPE_TEXT = {
     "DIPP": {1: "Dipp – stort fall i en upptrend", -1: "Rekyl – stor uppgång i en nedtrend"},
+    "TREND10": {1: "Snabb trend – nytt 10-dagars högsta", -1: "Snabb trend – nytt 10-dagars lägsta"},
     "TREND20": {1: "Trend – nytt 20-dagars högsta", -1: "Trend – nytt 20-dagars lägsta"},
     "TREND55": {1: "Stark trend – nytt 55-dagars högsta", -1: "Stark trend – nytt 55-dagars lägsta"},
     "MOMENTUM": {1: "Momentum – långa trenden har vänt upp", -1: "Momentum – långa trenden har vänt ned"},
@@ -502,7 +503,8 @@ def chart_png(inst, d1, ctx, acts=(), days=120, ax=None, levels=None):
             hline(ctx["dip"], "#4fc3f7", "Dippköp under")
         elif not inst["long_only"]:
             hline(ctx["rally"], "#ffb74d", "Sälj över")
-    lv20 = (levels or {}).get("TREND20") or (levels or {}).get("TREND55")
+    lvs = [(levels or {})[k] for k in ("TREND10", "TREND20", "TREND55") if (levels or {}).get(k)]
+    lv20 = min(lvs, key=lambda x: x["hi"]) if lvs else None   # närmaste trendköpnivå
     if lv20 and not has_entry:
         hline(lv20["hi"], "#ce93d8", "Trendköp över", ":")
     for a in acts:

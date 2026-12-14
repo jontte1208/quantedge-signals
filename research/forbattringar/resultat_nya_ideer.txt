@@ -1,0 +1,42 @@
+FÖRBÄTTRAD (nu)                              PF=2.62 R/år= +30.1 DD= 41.2 R/DD=0.73 Sh=1.04 n/år= 47.9 | halvor Sh 1.05/1.05 R/år +35.0/+25.8
+
+-- 1) Olja och naturgas (dagsstängning, trend + momentum)
+  WTI bara köp ensam                         PF=2.22 R/år= +11.5 DD= 59.3 R/DD=0.19 Sh=0.37 n/år= 23.0 | halvor Sh 0.64/0.23 R/år +15.2/ +8.2
+  WTI båda riktn ensam                       PF=1.43 R/år= +10.4 DD=109.8 R/DD=0.10 Sh=0.28 n/år= 48.9 | halvor Sh 0.74/-0.11 R/år +26.9/ -4.0
+  BRENT bara köp ensam                       PF=2.33 R/år= +14.1 DD= 58.3 R/DD=0.24 Sh=0.45 n/år= 23.4 | halvor Sh 0.78/0.28 R/år +18.3/+10.3
+  BRENT båda riktn ensam                     PF=1.64 R/år= +15.0 DD= 89.2 R/DD=0.17 Sh=0.43 n/år= 47.6 | halvor Sh 0.89/0.10 R/år +27.8/ +3.8
+  NATGAS bara köp ensam                      PF=0.70 R/år=  -4.8 DD=314.7 R/DD=-0.02 Sh=-0.03 n/år= 28.6 | halvor Sh 0.01/-0.09 R/år  +2.0/-10.7
+  NATGAS båda riktn ensam                    PF=0.46 R/år= -17.3 DD=378.3 R/DD=-0.05 Sh=-0.12 n/år= 57.3 | halvor Sh -0.03/-0.22 R/år  -5.3/-27.9
+  + WTI båda riktningar                      PF=1.93 R/år= +40.5 DD= 54.6 R/DD=0.74 Sh=0.86 n/år= 96.8 | halvor Sh 1.23/0.49 R/år +61.8/+21.8
+  + WTI + NATGAS båda riktningar             PF=1.31 R/år= +23.2 DD=323.5 R/DD=0.07 Sh=0.15 n/år=154.1 | halvor Sh 0.31/-0.05 R/år +56.5/ -6.1
+  + WTI + BRENT + NATGAS båda                PF=1.39 R/år= +38.2 DD=350.0 R/DD=0.11 Sh=0.23 n/år=201.7 | halvor Sh 0.45/-0.02 R/år +84.3/ -2.3
+
+-- 2) Krypto-rotation: varje söndag köp det starkaste av BTC/ETH/SOL/XRP (28 d) om det är i upptrend
+  rotation 14 d, topp 1 ensam                PF=2.22 R/år=  +9.2 DD= 12.5 R/DD=0.74 Sh=1.06 n/år= 16.4 | halvor Sh 1.24/0.86 R/år +12.2/ +6.6
+  rotation 14 d, topp 2 ensam                PF=2.83 R/år= +18.3 DD= 17.8 R/DD=1.03 Sh=1.20 n/år= 21.9 | halvor Sh 1.65/0.68 R/år +29.9/ +8.1
+  rotation 28 d, topp 1 ensam                PF=2.77 R/år= +11.3 DD= 16.4 R/DD=0.69 Sh=1.00 n/år= 12.2 | halvor Sh 1.39/0.72 R/år +14.4/ +8.7
+  rotation 28 d, topp 2 ensam                PF=3.06 R/år= +19.6 DD= 45.8 R/DD=0.43 Sh=0.83 n/år= 16.3 | halvor Sh 0.98/0.68 R/år +29.2/+11.2
+  rotation 56 d, topp 1 ensam                PF=3.93 R/år= +16.7 DD= 13.5 R/DD=1.24 Sh=1.21 n/år=  9.9 | halvor Sh 1.53/0.85 R/år +24.7/ +9.8
+  rotation 56 d, topp 2 ensam                PF=3.75 R/år= +23.1 DD= 40.8 R/DD=0.57 Sh=0.94 n/år= 14.8 | halvor Sh 1.12/0.74 R/år +34.2/+13.4
+  + rotation 28 d topp 1                     PF=2.66 R/år= +41.4 DD= 48.9 R/DD=0.85 Sh=1.20 n/år= 60.1 | halvor Sh 1.29/1.12 R/år +49.3/+34.4
+
+-- 3) Fler trendlängder på BTC och guld (10 och 100 dagar)
+  TREND10 ensam (guld+BTC)                   PF=1.60 R/år=  +5.3 DD= 17.1 R/DD=0.31 Sh=0.76 n/år= 25.3 | halvor Sh 0.72/0.79 R/år  +5.1/ +5.5
+  + TREND10                                  PF=2.29 R/år= +35.4 DD= 51.8 R/DD=0.68 Sh=1.06 n/år= 73.2 | halvor Sh 1.07/1.07 R/år +40.0/+31.3
+  TREND100 ensam (guld+BTC)                  PF=4.21 R/år= +11.5 DD= 35.2 R/DD=0.33 Sh=0.63 n/år=  4.2 | halvor Sh 0.56/0.72 R/år +11.1/+11.9
+  + TREND100                                 PF=2.88 R/år= +41.6 DD= 68.8 R/DD=0.60 Sh=0.91 n/år= 52.1 | halvor Sh 0.88/0.95 R/år +46.0/+37.7
+FÖRBÄTTRAD (nu)                              PF=2.62 R/år= +30.1 DD= 41.2 R/DD=0.73 Sh=1.04 n/år= 47.9 | halvor Sh 1.05/1.05 R/år +35.0/+25.8
+
+  TREND10 GULD ensam                         PF=1.50 R/år=  +1.5 DD=  8.1 R/DD=0.18 Sh=0.37 n/år=  9.4 | halvor Sh -0.23/0.72 R/år  -0.7/ +3.5
+  TREND10 BTCUSD ensam                       PF=1.65 R/år=  +3.8 DD= 12.2 R/DD=0.31 Sh=0.70 n/år= 16.0 | halvor Sh 0.96/0.42 R/år  +5.8/ +2.1
+NU (förbättrad)                              PF=2.62 R/år= +30.1 DD= 41.2 R/DD=0.73 Sh=1.04 n/år= 47.9 | halvor Sh 1.05/1.05 R/år +35.0/+25.8
++ TREND10 BTC                                PF=2.39 R/år= +33.9 DD= 48.0 R/DD=0.71 Sh=1.06 n/år= 63.9 | halvor Sh 1.11/1.03 R/år +40.8/+27.8
++ rotation                                   PF=2.66 R/år= +41.4 DD= 48.9 R/DD=0.85 Sh=1.20 n/år= 60.1 | halvor Sh 1.29/1.12 R/år +49.3/+34.4
++ rotation + TREND10 BTC                     PF=2.47 R/år= +45.2 DD= 52.3 R/DD=0.86 Sh=1.20 n/år= 76.1 | halvor Sh 1.31/1.10 R/år +55.2/+36.5
++ rotation + TREND10 BTC+guld                PF=2.38 R/år= +46.7 DD= 54.0 R/DD=0.86 Sh=1.20 n/år= 85.5 | halvor Sh 1.28/1.13 R/år +54.4/+39.9
+  nu                         0.50 % risk: +15.0 %/år, största nedgång 19 %
+  nu                         0.75 % risk: +22.4 %/år, största nedgång 27 %
+  nu                         1.00 % risk: +29.5 %/år, största nedgång 35 %
+  + rotation + TREND10 BTC   0.50 % risk: +23.2 %/år, största nedgång 23 %
+  + rotation + TREND10 BTC   0.75 % risk: +34.9 %/år, största nedgång 33 %
+  + rotation + TREND10 BTC   1.00 % risk: +46.4 %/år, största nedgång 42 %
