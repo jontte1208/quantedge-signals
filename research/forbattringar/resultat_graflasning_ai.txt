@@ -1,0 +1,70 @@
+=== 1) CANDLESTICK-MÖNSTER (köp i upptrend / sälj i nedtrend), framåtrörelse i ATR
+
+  GULD dag (håll 5 dag)
+    ALLA candles i upptrend (jämförelse) n=  1149 snitt=+0.207 ATR  efter kostnad=+0.195  träff%=55.4
+    bullish engulfing                  n=    56 snitt=+0.547 ATR  efter kostnad=+0.535  träff%=62.5
+    hammare                            n=    46 snitt=+0.489 ATR  efter kostnad=+0.476  träff%=71.7
+    morgonstjärna                      n=     4 snitt=-0.734 ATR  efter kostnad=-0.748  träff%=25.0
+    3 röda i rad                       n=    98 snitt=+0.176 ATR  efter kostnad=+0.164  träff%=56.1
+
+  GULD timme (håll 8 timmar)
+    ALLA candles i upptrend (jämförelse) n= 29583 snitt=+0.082 ATR  efter kostnad=+0.010  träff%=49.1
+    bullish engulfing                  n=   828 snitt=+0.051 ATR  efter kostnad=-0.018  träff%=48.3
+    hammare                            n=  1557 snitt=+0.127 ATR  efter kostnad=+0.055  träff%=51.3
+    morgonstjärna                      n=   176 snitt=-0.052 ATR  efter kostnad=-0.128  träff%=43.2
+    3 röda i rad                       n=  3581 snitt=-0.055 ATR  efter kostnad=-0.121  träff%=46.3
+
+  BTCUSD dag (håll 5 dag)
+    ALLA candles i upptrend (jämförelse) n=  1418 snitt=+0.267 ATR  efter kostnad=+0.226  träff%=51.3
+    bullish engulfing                  n=    53 snitt=-0.012 ATR  efter kostnad=-0.051  träff%=47.2
+    hammare                            n=    84 snitt=+0.533 ATR  efter kostnad=+0.494  träff%=57.1
+    morgonstjärna                      n=     6 snitt=+0.362 ATR  efter kostnad=+0.329  träff%=50.0
+    3 röda i rad                       n=   115 snitt=+0.414 ATR  efter kostnad=+0.374  träff%=60.0
+
+  BTCUSD timme (håll 8 timmar)
+    ALLA candles i upptrend (jämförelse) n= 33947 snitt=+0.082 ATR  efter kostnad=-0.151  träff%=44.9
+    bullish engulfing                  n=  1107 snitt=+0.133 ATR  efter kostnad=-0.091  träff%=45.7
+    hammare                            n=  1765 snitt=+0.009 ATR  efter kostnad=-0.214  träff%=45.3
+    morgonstjärna                      n=   119 snitt=+0.395 ATR  efter kostnad=+0.166  träff%=51.3
+    3 röda i rad                       n=  3291 snitt=+0.009 ATR  efter kostnad=-0.224  träff%=47.3
+
+  EURUSD dag (håll 5 dag)
+    ALLA candles i upptrend (jämförelse) n=   810 snitt=-0.012 ATR  efter kostnad=-0.032  träff%=49.6
+    bullish engulfing                  n=    19 snitt=-0.133 ATR  efter kostnad=-0.154  träff%=47.4
+    hammare                            n=    32 snitt=-0.482 ATR  efter kostnad=-0.501  träff%=50.0
+    morgonstjärna                      n=     3 snitt=-0.026 ATR  efter kostnad=-0.042  träff%=66.7
+    3 röda i rad                       n=   103 snitt=+0.155 ATR  efter kostnad=+0.134  träff%=52.4
+
+  EURUSD timme (håll 8 timmar)
+    ALLA candles i upptrend (jämförelse) n= 21629 snitt=-0.006 ATR  efter kostnad=-0.130  träff%=47.7
+    bullish engulfing                  n=   380 snitt=-0.155 ATR  efter kostnad=-0.277  träff%=45.8
+    hammare                            n=  1078 snitt=-0.050 ATR  efter kostnad=-0.159  träff%=46.9
+    morgonstjärna                      n=   127 snitt=+0.079 ATR  efter kostnad=-0.044  träff%=48.8
+    3 röda i rad                       n=  2252 snitt=+0.078 ATR  efter kostnad=-0.038  träff%=49.5
+
+  ETHUSD dag (håll 5 dag)
+    ALLA candles i upptrend (jämförelse) n=  1446 snitt=+0.261 ATR  efter kostnad=+0.232  träff%=52.5
+    bullish engulfing                  n=    48 snitt=+0.490 ATR  efter kostnad=+0.461  träff%=50.0
+    hammare                            n=    78 snitt=+0.391 ATR  efter kostnad=+0.361  träff%=56.4
+    morgonstjärna                      n=     6 snitt=-0.384 ATR  efter kostnad=-0.411  träff%=50.0
+    3 röda i rad                       n=    94 snitt=+0.227 ATR  efter kostnad=+0.198  träff%=56.4
+
+  ETHUSD timme (håll 8 timmar)
+    ALLA candles i upptrend (jämförelse) n= 34749 snitt=+0.070 ATR  efter kostnad=-0.093  träff%=47.4
+    bullish engulfing                  n=  1251 snitt=+0.121 ATR  efter kostnad=-0.037  träff%=47.3
+    hammare                            n=  1890 snitt=+0.099 ATR  efter kostnad=-0.059  träff%=49.3
+    morgonstjärna                      n=   149 snitt=+0.031 ATR  efter kostnad=-0.116  träff%=48.3
+    3 röda i rad                       n=  3400 snitt=+0.016 ATR  efter kostnad=-0.145  träff%=50.3
+
+=== 2) AI-MODELL (tränas bara på åren FÖRE teståret), förutser nästa 8 timmar
+  GULD    träffsäkerhet riktning 51.7 %  | affärer  2955  snitt efter kostnad +0.002 ATR  vinnare 50.0 %  summa    +6.9 ATR
+  BTCUSD  träffsäkerhet riktning 52.2 %  | affärer  5209  snitt efter kostnad -0.172 ATR  vinnare 47.3 %  summa  -897.1 ATR
+  EURUSD  träffsäkerhet riktning 52.1 %  | affärer  3305  snitt efter kostnad -0.028 ATR  vinnare 49.3 %  summa   -93.7 ATR
+  ETHUSD  träffsäkerhet riktning 53.1 %  | affärer  5168  snitt efter kostnad -0.111 ATR  vinnare 49.6 %  summa  -572.3 ATR
+
+GULD    hammare 2020-23: n= 12 snittR=-0.11 | 2023-26: n= 34 snittR=+0.34   (alla dagar i upptrend: +0.00 / +0.20)
+BTCUSD  hammare 2020-23: n= 39 snittR=+0.47 | 2023-26: n= 45 snittR=+0.14   (alla dagar i upptrend: +0.30 / +0.01)
+ETHUSD  hammare 2020-23: n= 41 snittR=+0.21 | 2023-26: n= 37 snittR=+0.21   (alla dagar i upptrend: +0.30 / +0.03)
+SOLUSD  hammare 2020-23: n= 20 snittR=+0.57 | 2023-26: n= 37 snittR=+0.14   (alla dagar i upptrend: +0.17 / +0.11)
+XRPUSD  hammare 2020-23: n= 26 snittR=+0.01 | 2023-26: n= 42 snittR=+0.30   (alla dagar i upptrend: +0.07 / +0.08)
+EURUSD  hammare 2020-23: n= 16 snittR=-0.20 | 2023-26: n= 16 snittR=-0.53   (alla dagar i upptrend: -0.06 / -0.06)
