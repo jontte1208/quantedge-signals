@@ -1,0 +1,64 @@
+
+=== GULD
+  RSI2 i trend                               PF=0.78 R/år= -16.2 DD=114.3 R/DD=-0.14 Sh=-1.42 n/år=225.4 | halvor Sh -1.37/-1.50 R/år -12.0/-19.9
+  24h-utbrott i trend                        PF=1.22 R/år=  +7.8 DD= 41.3 R/DD=0.19 Sh=0.50 n/år= 58.4 | halvor Sh -0.24/0.89 R/år  -2.6/+16.9
+  London-utbrott                             PF=0.94 R/år=  -4.0 DD= 69.8 R/DD=-0.06 Sh=-0.26 n/år=120.0 | halvor Sh -0.93/0.05 R/år  -9.6/ +0.8
+  NY-utbrott                                 PF=0.96 R/år=  -1.4 DD= 26.5 R/DD=-0.05 Sh=-0.16 n/år= 84.4 | halvor Sh -0.50/0.04 R/år  -3.6/ +0.5
+  Intradagsmomentum                          PF=0.78 R/år=  -1.9 DD= 26.4 R/DD=-0.07 Sh=-0.41 n/år= 15.7 | halvor Sh -0.52/-0.42 R/år  -1.2/ -2.5
+
+=== BTCUSD
+  RSI2 i trend                               PF=0.69 R/år= -30.4 DD=212.2 R/DD=-0.14 Sh=-2.41 n/år=291.7 | halvor Sh -1.23/-3.31 R/år -14.0/-44.7
+  24h-utbrott i trend                        PF=1.04 R/år=  +2.1 DD= 50.9 R/DD=0.04 Sh=0.10 n/år= 68.5 | halvor Sh 0.65/-0.38 R/år +13.2/ -7.7
+  London-utbrott                             PF=0.89 R/år=  -8.7 DD= 98.0 R/DD=-0.09 Sh=-0.49 n/år=136.1 | halvor Sh 0.17/-1.06 R/år  +3.0/-19.1
+  NY-utbrott                                 PF=0.79 R/år=  -9.9 DD= 76.0 R/DD=-0.13 Sh=-0.86 n/år= 98.5 | halvor Sh -0.88/-0.86 R/år  -8.6/-11.0
+  Intradagsmomentum                          PF=1.43 R/år=  +3.2 DD=  5.6 R/DD=0.57 Sh=0.54 n/år= 17.3 | halvor Sh 0.99/0.11 R/år  +6.1/ +0.6
+
+=== EURUSD
+  RSI2 i trend                               PF=0.94 R/år=  -6.2 DD= 71.7 R/DD=-0.09 Sh=-0.42 n/år=356.6 | halvor Sh 0.44/-1.03 R/år  +5.8/-16.8
+  RSI2 i trend                               PF=0.94 R/år=  -6.2 DD= 71.7 R/DD=-0.09 Sh=-0.42 n/år=356.6 | halvor Sh 0.44/-1.03 R/år  +5.8/-16.8
+  24h-utbrott i trend                        PF=0.67 R/år= -19.6 DD=149.1 R/DD=-0.13 Sh=-1.20 n/år= 85.5 | halvor Sh -0.72/-1.62 R/år -11.6/-26.6
+  24h-utbrott i trend                        PF=0.67 R/år= -19.6 DD=149.1 R/DD=-0.13 Sh=-1.20 n/år= 85.5 | halvor Sh -0.72/-1.62 R/år -11.6/-26.6
+  London-utbrott                             PF=0.91 R/år=  -8.2 DD= 87.6 R/DD=-0.09 Sh=-0.44 n/år=147.6 | halvor Sh -0.45/-0.44 R/år  -7.1/ -9.2
+  London-utbrott                             PF=0.91 R/år=  -8.2 DD= 87.6 R/DD=-0.09 Sh=-0.44 n/år=147.6 | halvor Sh -0.45/-0.44 R/år  -7.1/ -9.2
+  NY-utbrott                                 PF=0.91 R/år=  -3.9 DD= 65.3 R/DD=-0.06 Sh=-0.33 n/år=105.6 | halvor Sh -1.42/0.23 R/år -12.0/ +3.3
+  NY-utbrott                                 PF=0.91 R/år=  -3.9 DD= 65.3 R/DD=-0.06 Sh=-0.33 n/år=105.6 | halvor Sh -1.42/0.23 R/år -12.0/ +3.3
+  Intradagsmomentum                          PF=0.70 R/år=  -3.8 DD= 32.3 R/DD=-0.12 Sh=-0.72 n/år= 23.7 | halvor Sh -1.05/-0.57 R/år  -4.1/ -3.6
+  Intradagsmomentum                          PF=0.70 R/år=  -3.8 DD= 32.3 R/DD=-0.12 Sh=-0.72 n/år= 23.7 | halvor Sh -1.05/-0.57 R/år  -4.1/ -3.6
+
+=== ETHUSD
+  RSI2 i trend                               PF=0.78 R/år= -22.2 DD=162.8 R/DD=-0.14 Sh=-1.70 n/år=302.5 | halvor Sh -1.16/-2.20 R/år -15.5/-28.1
+  24h-utbrott i trend                        PF=1.20 R/år=  +9.0 DD= 57.8 R/DD=0.16 Sh=0.47 n/år= 68.8 | halvor Sh 1.54/-0.91 R/år +34.9/-13.7
+  London-utbrott                             PF=0.93 R/år=  -5.1 DD= 74.3 R/DD=-0.07 Sh=-0.30 n/år=133.8 | halvor Sh 0.44/-0.98 R/år  +7.7/-16.2
+  NY-utbrott                                 PF=0.92 R/år=  -3.6 DD= 44.6 R/DD=-0.08 Sh=-0.32 n/år=102.4 | halvor Sh -0.14/-0.47 R/år  -1.5/ -5.5
+  Intradagsmomentum                          PF=1.26 R/år=  +1.9 DD= 16.8 R/DD=0.11 Sh=0.36 n/år= 17.6 | halvor Sh 1.25/-0.71 R/år  +7.5/ -3.1
+
+=== SOLUSD
+  RSI2 i trend                               PF=0.87 R/år=  -9.1 DD= 76.7 R/DD=-0.12 Sh=-0.85 n/år=231.3 | halvor Sh -0.38/-1.18 R/år  -3.3/-14.1
+  24h-utbrott i trend                        PF=1.27 R/år=  +8.0 DD= 19.7 R/DD=0.41 Sh=0.55 n/år= 53.7 | halvor Sh 0.66/0.47 R/år  +8.7/ +7.5
+  London-utbrott                             PF=0.86 R/år=  -8.7 DD= 79.2 R/DD=-0.11 Sh=-0.62 n/år=108.3 | halvor Sh -0.12/-0.98 R/år  -1.5/-15.0
+  NY-utbrott                                 PF=0.84 R/år=  -5.5 DD= 57.7 R/DD=-0.09 Sh=-0.61 n/år= 75.1 | halvor Sh 0.44/-1.54 R/år  +4.0/-13.7
+  Intradagsmomentum                          PF=0.94 R/år=  -0.4 DD= 11.6 R/DD=-0.03 Sh=-0.09 n/år= 13.8 | halvor Sh -0.64/0.32 R/år  -2.4/ +1.4
+
+=== XRPUSD
+  RSI2 i trend                               PF=0.82 R/år= -15.9 DD=123.9 R/DD=-0.13 Sh=-1.31 n/år=289.0 | halvor Sh -0.93/-1.60 R/år -10.4/-20.7
+  24h-utbrott i trend                        PF=1.17 R/år=  +6.6 DD= 81.0 R/DD=0.08 Sh=0.29 n/år= 56.8 | halvor Sh 0.66/-0.19 R/år +18.0/ -3.4
+  London-utbrott                             PF=1.07 R/år=  +4.7 DD= 58.8 R/DD=0.08 Sh=0.11 n/år=117.4 | halvor Sh -0.20/0.21 R/år  -3.2/+11.6
+  NY-utbrott                                 PF=0.74 R/år=  -9.7 DD= 75.2 R/DD=-0.13 Sh=-0.94 n/år= 87.5 | halvor Sh -0.57/-1.19 R/år  -4.7/-14.1
+  Intradagsmomentum                          PF=1.71 R/år=  +3.3 DD=  7.8 R/DD=0.43 Sh=0.61 n/år= 11.1 | halvor Sh 1.05/-0.07 R/år  +7.3/ -0.2
+
+=== ALLA MARKNADER TILLSAMMANS
+  RSI2 i trend                               PF=0.84 R/år=-106.2 DD=764.5 R/DD=-0.14 Sh=-2.20 n/år=2053.3 | halvor Sh -1.00/-3.10 R/år -43.5/-161.1
+  24h-utbrott i trend                        PF=0.98 R/år=  -5.7 DD=239.5 R/DD=-0.02 Sh=-0.09 n/år=477.0 | halvor Sh 0.76/-0.88 R/år +48.9/-53.6
+  London-utbrott                             PF=0.93 R/år= -38.3 DD=327.2 R/DD=-0.12 Sh=-0.48 n/år=910.8 | halvor Sh -0.32/-0.59 R/år -17.8/-56.3
+  NY-utbrott                                 PF=0.86 R/år= -37.9 DD=280.5 R/DD=-0.14 Sh=-0.90 n/år=659.1 | halvor Sh -1.23/-0.75 R/år -38.5/-37.3
+  Intradagsmomentum                          PF=0.97 R/år=  -1.6 DD= 74.1 R/DD=-0.02 Sh=-0.09 n/år=122.9 | halvor Sh 0.61/-0.60 R/år  +9.1/-10.9
+
+
+FÖRBÄTTRAD (nu)                              PF=2.62 R/år= +30.1 DD= 41.2 R/DD=0.73 Sh=1.04 n/år= 47.9 | halvor Sh 1.05/1.05 R/år +35.0/+25.8
+  + ETHUSD                                   PF=2.74 R/år= +48.7 DD=118.1 R/DD=0.41 Sh=0.85 n/år= 69.8 | halvor Sh 0.91/0.91 R/år +68.8/+31.0
+  + SOLUSD                                   PF=3.59 R/år= +66.8 DD= 77.3 R/DD=0.86 Sh=1.10 n/år= 66.0 | halvor Sh 1.18/1.10 R/år +88.7/+47.7
+  + XRPUSD                                   PF=2.48 R/år= +44.8 DD= 72.8 R/DD=0.62 Sh=0.93 n/år= 76.0 | halvor Sh 0.89/0.97 R/år +43.0/+46.4
+  + ETHUSD+SOLUSD+XRPUSD                     PF=3.13 R/år=+100.2 DD=162.4 R/DD=0.62 Sh=1.00 n/år=115.9 | halvor Sh 1.05/1.03 R/år +130.4/+73.6
+  + alla tre, krypto halv risk               PF=2.96 R/år= +54.8 DD= 81.6 R/DD=0.67 Sh=1.06 n/år=115.9 | halvor Sh 1.07/1.12 R/år +67.1/+44.0
+    0.75 %: nu +27.2 %/år ned 29 % | med 3 kryptos (halv risk) +28.3 %/år ned 31 %
+    1.00 %: nu +35.9 %/år ned 37 % | med 3 kryptos (halv risk) +37.6 %/år ned 40 %
